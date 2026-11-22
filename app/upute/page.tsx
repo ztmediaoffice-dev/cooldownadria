@@ -46,7 +46,7 @@ export default function Page() {
             </div>
             <div>
               <dt>Rane i ekcem</dt>
-              <dd>Otvorene rane, ogrebotine, svježe ožiljke i ekcem prije primjene prekrijte folijom (npr. OpSite) ili zavojem. Cool Down ne smije izravno dodirivati ranu.</dd>
+              <dd>Otvorene rane, ogrebotine, svježe ožiljke i ekcem prije primjene prekrijte vodootpornim flasterom ili folijom (npr. OpSite). Cool Down ne smije izravno dodirivati ranu.</dd>
             </div>
           </dl>
         </div>

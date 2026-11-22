@@ -199,7 +199,7 @@ export const APPLICATIONS: Application[] = [
     body: [
       "Proizvođač navodi primjenu u ortopediji odmah nakon operacije i tijekom rehabilitacije. Studija koju navodi provedena je na pacijentima nakon operacije prednjeg križnog ligamenta. U tom razdoblju hladi se 2 do 3 puta dnevno.",
       "Pacijent sam stavlja i skida zavoj. Zavoj ostaje na mjestu i ne ograničava pokrete, pa se hlađenje uklapa u svakodnevicu.",
-      "Rana od operacije i svjež ožiljak prije hlađenja se prekriju folijom (npr. OpSite), tako da zavoj ne dodiruje ranu. Cool Down se nikad ne stavlja izravno na otvorenu ranu.",
+      "Rana od operacije i svjež ožiljak prije hlađenja se prekriju vodootpornim flasterom ili folijom (npr. OpSite), tako da zavoj ne dodiruje ranu. Cool Down se nikad ne stavlja izravno na otvorenu ranu.",
     ],
     recommended: "professional-set",
     seoTitle: "Hladni oblog nakon operacije, bez leda",
@@ -234,13 +234,13 @@ export const APPLICATIONS: Application[] = [
     position: "50% 40%",
     body: [
       "Tu primjenu proizvođač navodi za sportaše i fizioterapeute.",
-      "Zavoj se nosi 2 sata i duže i ne ograničava kretanje. Sportaš se može vratiti u autobus, na sastanak ili kući.",
+      "Zavoj hladi 2 do 3 sata i ne ograničava kretanje. Sportaš se može vratiti u autobus, na sastanak ili kući.",
       "Jedna boca od 250 ml dovoljna je za oko 40 primjena, što je važno za klubove s puno igrača.",
     ],
     recommended: "professional-set",
     seoTitle: "Hladni oblozi za sportaše nakon napora",
     seoDescription:
-      "Hladni oblog za sportaše i klubove, u svlačionici ili kod kuće. Nosi se 2 sata i duže i ne ograničava kretanje. Boca od 250 ml dovoljna je za oko 40 primjena.",
+      "Hladni oblog za sportaše i klubove, u svlačionici ili kod kuće. Hladi 2 do 3 sata i ne ograničava kretanje. Boca od 250 ml dovoljna je za oko 40 primjena.",
     bodyTitle: "Hladni oblozi za sportaše i klubove",
   },
 ];
@@ -252,7 +252,7 @@ export const BENEFITS = [
     source: false,
   },
   {
-    title: "Nosi se 2 sata i duže",
+    title: "Hladi 2 do 3 sata",
     text: "Hlađenje je ujednačeno dok se zavoj ne osuši. Pokreti nisu ograničeni.",
     source: false,
   },
@@ -270,12 +270,22 @@ export const BENEFITS = [
   },
 ];
 
+// Izvori za led, gel oblog i sprej (23.11.2026.): NHS (sprains and strains), Cleveland Clinic
+// (ice packs; how long to ice), Farion i sur., CMAJ 2008 (vapocoolant, PMID 18591524), Poison Control (ethyl chloride, smrzotine).
+// Prikazani su ispod tabele (COMPARISON_SOURCES). Cool Down stupac: registar tvrdnji.
 export const COMPARISON = [
-  { row: "Temperatura", cd: "Hladi na 7 do 10 °C", ice: "Pada prema 0 °C" },
-  { row: "Ozebline", cd: "Ne stvara ozebline", ice: "Rizik ako se drži predugo" },
-  { row: "Trajanje", cd: "2 sata i duže", ice: "Kratko, uz pauze" },
-  { row: "Priprema", cd: "Spreman odmah, bez zamrzivača", ice: "Treba zamrzivač" },
-  { row: "Kretanje", cd: "Bez ograničenja pokretljivosti", ice: "Oblog se drži ili veže" },
+  { row: "Trajanje", cd: "2 do 3 sata", ice: "Do 20 minuta, zatim pauza od 2 do 3 sata", spray: "Kratko, učinak brzo prolazi" },
+  { row: "Priprema", cd: "Spreman odmah, bez zamrzivača", ice: "Treba zamrzivač", spray: "Spreman odmah" },
+  { row: "Kretanje", cd: "Bez ograničenja pokretljivosti", ice: "Oblog se drži ili veže", spray: "Bez ograničenja" },
+  { row: "Ozebline", cd: "Ne stvara ozebline", ice: "Rizik ako se drži dulje od 20 minuta", spray: "Rizik ako se prska predugo" },
+];
+
+export const COMPARISON_SOURCES = [
+  { label: "NHS: Sprains and strains", url: "https://www.nhs.uk/conditions/sprains-and-strains/" },
+  { label: "Cleveland Clinic: How long to ice an injury", url: "https://health.clevelandclinic.org/how-long-to-ice-an-injury" },
+  { label: "Cleveland Clinic: Ice pack types", url: "https://health.clevelandclinic.org/does-it-matter-what-type-of-ice-pack-you-use-for-an-injury" },
+  { label: "Farion i sur., CMAJ 2008 (rashladni sprej)", url: "https://pubmed.ncbi.nlm.nih.gov/18591524/" },
+  { label: "Poison Control: Ethyl chloride spray", url: "https://www.poison.org/articles/what-is-ethyl-chloride-spray" },
 ];
 
 // img: službene ilustracije proizvođača (Upute, Primjena, Proizvodi).
@@ -345,7 +355,7 @@ export const REFERENCES = {
 
 export const SAFETY = {
   contraindications: [
-    "otvorenih rana, ogrebotina, svježih ožiljaka i ekcema, osim preko folije ili zavoja",
+    "otvorenih rana, ogrebotina, svježih ožiljaka i ekcema, osim preko vodootpornog flastera ili folije",
     "trudnoće i dojenja",
     "dojenčadi i djece lakše od 10 kg",
   ],
@@ -360,12 +370,12 @@ export const FAQ = [
   {
     id: "led",
     q: "Je li Cool Down isto što i led?",
-    a: "Nije. Led hladi naglo i pada prema 0 °C, pa se mora skidati. Cool Down hladi na 7 do 10 °C i ne stvara ozebline, pa se može nositi 2 sata i duže.",
+    a: "Nije. Led hladi naglo i pada prema 0 °C, pa se mora skidati. Cool Down hladi na 7 do 10 °C i ne stvara ozebline, pa može hladiti 2 do 3 sata.",
   },
   {
     id: "trajanje",
     q: "Koliko dugo se drže hladni oblozi?",
-    a: "2 sata i duže. Zavoj hladi dok se ne osuši. Hlađenje se može ponavljati koliko treba, a nakon operacije 2 do 3 puta dnevno.",
+    a: "2 do 3 sata, dok se zavoj ne osuši. Hlađenje se može ponavljati koliko treba, a nakon operacije 2 do 3 puta dnevno.",
   },
   {
     id: "preko-noci",
@@ -385,7 +395,7 @@ export const FAQ = [
   {
     id: "kontraindikacije",
     q: "Kada se ne smije koristiti?",
-    a: "U trudnoći i dojenju te kod dojenčadi i djece lakše od 10 kg. Na otvorene rane, ogrebotine, svježe ožiljke i ekcem ne stavlja se izravno, nego samo preko folije ili zavoja.",
+    a: "U trudnoći i dojenju te kod dojenčadi i djece lakše od 10 kg. Na otvorene rane, ogrebotine, svježe ožiljke i ekcem ne stavlja se izravno, nego samo preko vodootpornog flastera ili folije.",
   },
   {
     id: "sastav",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { trackLead } from "@/lib/track";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
@@ -110,6 +111,7 @@ export function InquiryForm({
       });
       if (!res.ok) throw new Error();
       const kind = mode === "zahtjev" ? String(data.type ?? "zahtjev") : mode;
+      trackLead(kind);
       router.push(`/hvala?vrsta=${encodeURIComponent(kind)}`);
     } catch {
       sendingRef.current = false;

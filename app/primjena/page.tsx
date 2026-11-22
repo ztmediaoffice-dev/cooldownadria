@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   // SEO tekstovi 14.11.2026. (SEO-KLJUCNE-RIJECI.md); bez en i em crtica.
   title: "Primjena hladnog obloga Cool Down",
   description:
-    "Hladni oblog nakon operativnih zahvata, nakon ozljeda i nakon fizičkog napora. Cool Down hladi na 7 do 10 °C i nosi se 2 sata i duže.",
+    "Hladni oblog nakon operativnih zahvata, nakon ozljeda i nakon fizičkog napora. Cool Down hladi na 7 do 10 °C, 2 do 3 sata.",
   ...pageUrls("/primjena"),
 };
 

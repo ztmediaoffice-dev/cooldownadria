@@ -96,7 +96,7 @@ export function Comparison() {
   // stupac već dobiva iz zaglavlja (koje je na mobitelu samo vizualno skriveno).
   return (
     <table className="compare" role="table">
-      <caption className="sr-only">Usporedba Cool Down zavoja i leda ili gel obloga</caption>
+      <caption className="sr-only">Usporedba Cool Down zavoja, leda ili gel obloga i rashladnog spreja</caption>
       <thead role="rowgroup">
         <tr role="row">
           <th scope="col" role="columnheader">
@@ -107,6 +107,9 @@ export function Comparison() {
           </th>
           <th scope="col" role="columnheader" className="ice">
             Led ili gel oblog
+          </th>
+          <th scope="col" role="columnheader" className="spray">
+            Rashladni sprej
           </th>
         </tr>
       </thead>
@@ -127,6 +130,12 @@ export function Comparison() {
                 Led ili gel oblog:{" "}
               </span>
               {r.ice}
+            </td>
+            <td className="spray" role="cell">
+              <span className="compare__lbl" aria-hidden="true">
+                Rashladni sprej:{" "}
+              </span>
+              {r.spray}
             </td>
           </tr>
         ))}
@@ -157,7 +166,7 @@ export function ChooserCard({ p, recommended }: { p: Product; recommended: boole
     <article className={`product product--chooser${recommended ? " product--feature" : ""}`}>
       <Link href={`/proizvodi/${p.slug}`} className="product__head">
         <div className="product__img">
-          <Image src={p.image} alt="" fill sizes="(max-width: 960px) 90vw, 30vw" />
+          <Image src={p.image} alt="" fill sizes="(max-width: 600px) 104px, (max-width: 960px) 90vw, 30vw" />
         </div>
         <div className="product__head-text">
           <h3 className="product__name">{p.name}</h3>

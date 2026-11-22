@@ -21,7 +21,7 @@ import { pageUrls } from "@/lib/seo";
 export const metadata: Metadata = {
   title: { absolute: "Cool Down hladni oblozi: hlađenje bez leda | Cooldown Adria" },
   description:
-    "Cool Down hladni oblozi za koljeno, gležanj i rame, bez leda i zamrzivača. Pamučni zavoj s ICE FLUID-om hladi na 7 do 10 °C i nosi se 2 sata i duže.",
+    "Cool Down hladni oblozi za koljeno, gležanj i rame, bez leda i zamrzivača. Pamučni zavoj s ICE FLUID-om hladi na 7 do 10 °C, 2 do 3 sata.",
   ...pageUrls("/"),
 };
 
@@ -54,7 +54,7 @@ export default function Home() {
               <p className="hero__lead">
                 Cool Down je hladni oblog koji ne treba zamrzivač, za hlađenje nakon operativnih zahvata, nakon
                 ozljeda i nakon fizičkog napora. ICE FLUID pomiješate s vodom, natopite pamučni zavoj i omotate
-                koljeno, gležanj ili rame. Zavoj se nosi 2 sata i duže i ne ograničava pokrete.
+                koljeno, gležanj ili rame. Zavoj hladi 2 do 3 sata i ne ograničava pokrete.
               </p>
             </div>
             <div className="hero__visual">

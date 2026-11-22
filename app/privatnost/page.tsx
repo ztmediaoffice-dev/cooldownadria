@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageUrls } from "@/lib/seo";
 import { PageHero } from "@/components/Sections";
 import { SITE } from "@/lib/site";
+import { trackingEnabled } from "@/lib/track";
 
 export const metadata: Metadata = {
   title: "Pravila privatnosti",
@@ -44,6 +45,19 @@ export default function Page() {
               Upit se dostavlja e-poštom preko pružatelja usluge slanja e-pošte. Podatke ne prodajemo i ne dajemo
               trećima za njihov marketing.
             </p>
+            {trackingEnabled ? (
+              <>
+                <h2>Mjerenje posjeta i oglasa (samo uz privolu)</h2>
+                <p>
+                  Ako prihvatite kolačiće, Google (Google Ireland Limited) i Meta (Meta Platforms Ireland Limited) primaju
+                  podatke o vašem posjetu: koje ste stranice otvorili, s kojeg ste oglasa došli, vrstu uređaja i
+                  preglednika te jeste li poslali upit. Sadržaj upita (ime, e-mail, telefon i poruku) im ne šaljemo.
+                  Podatke koristimo za mjerenje oglasa i za prikaz oglasa ljudima koji su posjetili stranicu. Pravna
+                  osnova je vaša privola, koju možete povući u bilo kojem trenutku na stranici o kolačićima. Google i Meta
+                  podatke mogu prenositi u SAD, u okviru sustava EU-US Data Privacy Framework.
+                </p>
+              </>
+            ) : null}
             <h2>Vaša prava</h2>
             <p>
               Možete zatražiti uvid u podatke, njihov ispravak ili brisanje, ograničenje obrade i prijenos podataka te povući

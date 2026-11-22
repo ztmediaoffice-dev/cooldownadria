@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
  * Gumb za pauzu je tu zbog pristupačnosti (WCAG 2.2.2). Uz smanjeno
  * kretanje petlja ne kreće sama.
  */
+const POSTER = "/video/cooldown-adria-petlja-poster-1280.jpg";
+
 export function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -28,10 +30,12 @@ export function HeroVideo() {
 
   return (
     <div className="hero__video">
+      {/* 21.11.2026. (Lighthouse): lakše verzije petlje, 854 px za mobitel (0,44 MB) i 1280 px
+          za ostalo (0,87 MB), umjesto 1920 px (3,4 MB). preload="auto" ostaje: Lighthouse kao LCP
+          računa prvi kadar videa, pa video mora krenuti odmah s HTML-om (s „none” LCP je bio 4,5 s). */}
       <video
         ref={ref}
-        src="/video/cooldown-adria-petlja.mp4"
-        poster="/video/cooldown-adria-petlja-poster.jpg"
+        poster={POSTER}
         muted
         loop
         playsInline
@@ -40,7 +44,10 @@ export function HeroVideo() {
         tabIndex={-1}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-      />
+      >
+        <source src="/video/cooldown-adria-petlja-854.mp4" type="video/mp4" media="(max-width: 700px)" />
+        <source src="/video/cooldown-adria-petlja-1280.mp4" type="video/mp4" />
+      </video>
       <div className="hero__video-controls">
         <button type="button" className="hero__video-btn" onClick={togglePlay}>
           {playing ? (

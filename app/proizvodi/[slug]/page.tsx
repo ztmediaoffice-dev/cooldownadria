@@ -72,7 +72,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 ) : null}
                 <div>
                   <dt>Nošenje</dt>
-                  <dd>2 sata i duže, bez ograničenja pokretljivosti</dd>
+                  <dd>2 do 3 sata, bez ograničenja pokretljivosti</dd>
                 </div>
                 <div>
                   <dt>Cijena</dt>

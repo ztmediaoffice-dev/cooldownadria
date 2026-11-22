@@ -4,6 +4,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileBar } from "@/components/MobileBar";
 import { SourceTracker } from "@/components/SourceTracker";
+import { Tracking } from "@/components/Tracking";
+import { trackingEnabled } from "@/lib/track";
 import { SITE } from "@/lib/site";
 import { OG_BASE } from "@/lib/seo";
 import "./globals.css";
@@ -22,10 +24,17 @@ export const metadata: Metadata = {
     template: "%s | Cooldown Adria",
   },
   description:
-    "Ciljano hlađenje za podršku oporavku. Cool Down hladi na 7 do 10 °C, ne stvara ozebline i nosi se 2 sata i duže. Nakon operativnih zahvata, ozljeda i fizičkog napora.",
+    "Ciljano hlađenje za podršku oporavku. Cool Down hladi na 7 do 10 °C, ne stvara ozebline i hladi 2 do 3 sata. Nakon operativnih zahvata, ozljeda i fizičkog napora.",
   applicationName: "Cooldown Adria",
   openGraph: OG_BASE,
   robots: SITE.indexable ? { index: true, follow: true } : { index: false, follow: false },
+  // Potvrda domene za Meta Business i Google Search Console; prazno dok se ne upiše u Vercel.
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
+    : {}),
+  ...(process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION
+    ? { other: { "facebook-domain-verification": process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION } }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -56,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <MobileBar />
         <SourceTracker />
+        {trackingEnabled ? <Tracking /> : null}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </body>
     </html>

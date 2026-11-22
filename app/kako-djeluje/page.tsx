@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { TempCurve } from "@/components/TempCurve";
 import { Closing, Comparison, Crumbs } from "@/components/Sections";
+import { COMPARISON_SOURCES } from "@/lib/content";
 
 export const metadata: Metadata = {
   // SEO tekstovi 14.11.2026. (SEO-KLJUCNE-RIJECI.md); bez en i em crtica.
   title: "Led ili hladni oblog: kako djeluje Cool Down",
   description:
-    "Led pada prema 0 °C i mora se skidati. Cool Down hladi isparavanjem na 7 do 10 °C, bez ozeblina, 2 sata i duže. Usporedba s ledom i studija.",
+    "Led pada prema 0 °C i mora se skidati. Cool Down hladi isparavanjem na 7 do 10 °C, bez ozeblina, 2 do 3 sata. Usporedba s ledom i studija.",
   ...pageUrls("/kako-djeluje"),
 };
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 const FACTS = [
   { value: "7 do 10 °C", label: "Na kojoj temperaturi", text: "Bez ozeblina, za razliku od leda." },
   {
-    value: "2 sata i duže",
+    value: "2 do 3 sata",
     label: "Koliko dugo",
     text: "Zavoj hladi dok se ne osuši, a hlađenje se može ponavljati koliko treba.",
   },
@@ -43,7 +44,7 @@ export default function Page() {
               <h1 className="page-title">Hladi dugo, a ne prejako.</h1>
               <p className="lead">
                 Pamučni zavoj natopljen ICE FLUID-om hladni je oblog koji djeluje isparavanjem. Zavoj hladi na 7 do
-                10 °C dok se ne osuši, pa ga možete nositi 2 sata i duže.
+                10 °C dok se ne osuši, a to traje 2 do 3 sata.
               </p>
               <div className="actions">
                 <Link href="/narudzba" className="btn">
@@ -112,10 +113,22 @@ export default function Page() {
                 Iste tvrdnje kao u tabeli i u pitanju „Je li ovo isto kao led?”. */}
             <p className="lead mt-s">
               Led na koljeno, na ozljedu ili na oteklinu hladi naglo i pada prema 0&nbsp;°C, pa se ledeni oblog mora
-              skidati. U tablici je usporedba hladnog obloga Cool Down i leda po pet svojstava.
+              skidati. U tablici je usporedba hladnog obloga Cool Down s ledom ili gel oblogom i s rashladnim sprejem.
             </p>
           </div>
           <Comparison />
+          <p className="compare-sources">
+            Izvori za led, gel oblog i sprej:{" "}
+            {COMPARISON_SOURCES.map((s, i) => (
+              <span key={s.url}>
+                {i > 0 ? ", " : ""}
+                <a href={s.url} className="textlink" target="_blank" rel="noopener noreferrer">
+                  {s.label}
+                </a>
+              </span>
+            ))}
+            . Podaci za Cool Down su prema proizvođaču.
+          </p>
         </div>
       </section>
 

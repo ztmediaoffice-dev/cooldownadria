@@ -2,6 +2,8 @@ import Link from "next/link";
 import { SITE, waLink } from "@/lib/site";
 import { PRODUCTS } from "@/lib/content";
 import { SocialLinks } from "@/components/SocialLinks";
+import { ConsentSettingsLink } from "@/components/Tracking";
+import { trackingEnabled } from "@/lib/track";
 
 export function Footer() {
   return (
@@ -98,6 +100,11 @@ export function Footer() {
             <li>
               <Link href="/kolacici">Kolačići</Link>
             </li>
+            {trackingEnabled ? (
+              <li>
+                <ConsentSettingsLink className="linklike footer__consent" />
+              </li>
+            ) : null}
           </ul>
         </div>
       </div>

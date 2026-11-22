@@ -25,9 +25,10 @@ export function FilmVideo() {
       <video
         ref={ref}
         src="/video/cooldown-adria-hr.mp4"
-        poster="/video/cooldown-adria-hr-poster.jpg"
+        poster="/video/cooldown-adria-hr-poster-1280.jpg"
         playsInline
-        preload="metadata"
+        // 21.11.2026.: „none”, jer je video 8 MB, a pokreće ga tek posjetitelj; poster se prikazuje i bez toga.
+        preload="none"
         controls={started}
         tabIndex={started ? 0 : -1}
         aria-label="Video: primjena Cool Down seta u šest koraka, s glasom i natpisima na hrvatskom"
