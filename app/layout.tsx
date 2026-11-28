@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | Cooldown Adria",
   },
   description:
-    "Ciljano hlađenje za podršku oporavku. Cool Down snižava temperaturu tkiva za 7 do 10 °C, ne stvara ozebline i hladi 2 do 3 sata. Nakon operativnih zahvata, ozljeda i fizičkog napora.",
+    "Ciljano hlađenje za podršku oporavku. Cool Down snižava temperaturu tkiva za 7 do 10 °C i hladi 2 do 3 sata, bez ozeblina.",
   applicationName: "Cooldown Adria",
   openGraph: OG_BASE,
   robots: SITE.indexable ? { index: true, follow: true } : { index: false, follow: false },

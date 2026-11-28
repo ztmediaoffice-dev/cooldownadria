@@ -33,7 +33,7 @@ export const PRODUCTS: Product[] = [
     uses: "oko 40 primjena",
     seoTitle: "Cool Down PROFESSIONAL SET za klubove",
     seoDescription:
-      "Za fizioterapeute, klubove i oporavak nakon operacije: ICE FLUID 250 ml (oko 40 primjena), 2 pamučna zavoja, fiksirni zavoj i mješalica. Snižava temperaturu za 7 do 10 °C.",
+      "Za fizioterapeute, klubove i oporavak nakon operacije: ICE FLUID 250 ml (oko 40 primjena), 2 pamučna zavoja, fiksirni zavoj i mješalica.",
   },
   {
     slug: "first-aid-set",
@@ -222,7 +222,7 @@ export const APPLICATIONS: Application[] = [
     recommended: "first-aid-set",
     seoTitle: "Hladni oblog za uganuće gležnja i ozljede",
     seoDescription:
-      "Uganuće gležnja, nagnječenje, istegnuće ili tupa ozljeda: Cool Down hladni oblog je spreman odmah, bez zamrzivača. Snižava temperaturu za 7 do 10 °C i ne stvara ozebline.",
+      "Uganuće gležnja, nagnječenje, istegnuće ili tupa ozljeda: hladni oblog Cool Down spreman je odmah, bez zamrzivača, i ne stvara ozebline.",
     bodyTitle: "Hladni oblozi za uganuće zgloba i udarac",
   },
   {
