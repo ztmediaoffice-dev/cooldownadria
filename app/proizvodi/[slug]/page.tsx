@@ -78,6 +78,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   <dt>Cijena</dt>
                   <dd>Na upit, zajedno s uvjetima dostave</dd>
                 </div>
+                <div>
+                  <dt>Isporuka</dt>
+                  <dd>Početkom 2027., rezervacija je moguća već sada</dd>
+                </div>
               </dl>
               <div className="actions mt-m">
                 <Link
@@ -95,11 +99,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 <p className="mt-s">
                   <a
                     className="textlink"
-                    href={waLink(`Pozdrav, želim naručiti Cool Down ${p.name}.`)}
+                    href={waLink(`Pozdrav, želim rezervirati Cool Down ${p.name}.`)}
                     rel="noopener"
                     target="_blank"
                   >
-                    Ili naručite preko WhatsAppa
+                    Ili rezervirajte preko WhatsAppa
                   </a>
                 </p>
               ) : null}

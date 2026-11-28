@@ -411,7 +411,7 @@ export const FAQ = [
   {
     id: "kupnja",
     q: "Gdje mogu kupiti Cool Down i kolika je cijena?",
-    a: "Pošaljite narudžbu ili upit preko ove stranice. Cijenu i uvjete dostave šaljemo na upit.",
+    a: "Isporuke kreću početkom 2027. Set možete već sada rezervirati preko ove stranice ili WhatsAppa. Cijenu i uvjete dostave šaljemo na upit.",
   },
 ];
 

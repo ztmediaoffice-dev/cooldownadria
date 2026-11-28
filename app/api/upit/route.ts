@@ -23,7 +23,7 @@ const LABELS: Record<string, string> = {
 };
 
 const SUBJECTS: Record<string, string> = {
-  narudzba: "Nova narudžba ili upit",
+  narudzba: "Nova rezervacija",
   zahtjev: "Novi zahtjev partnera",
   kontakt: "Nova poruka s weba",
 };

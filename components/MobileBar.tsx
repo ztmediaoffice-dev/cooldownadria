@@ -103,7 +103,7 @@ export function MobileBar() {
         Zatražite demonstraciju
       </Link>
       <Link href="/narudzba" className="btn">
-        Naručite svoj set
+        Rezervirajte svoj set
       </Link>
     </div>
   );

@@ -287,7 +287,7 @@ export function InquiryForm({
           {sending
             ? "Šaljem…"
             : mode === "narudzba"
-              ? "Pošaljite narudžbu"
+              ? "Pošaljite rezervaciju"
               : mode === "zahtjev"
                 ? "Pošaljite zahtjev"
                 : "Pošaljite poruku"}

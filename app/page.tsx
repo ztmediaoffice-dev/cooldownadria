@@ -64,7 +64,7 @@ export default function Home() {
             <div className="hero__more">
               <div className="actions" data-mobilebar-hide>
                 <Link href="/narudzba" className="btn">
-                  Naručite svoj set
+                  Rezervirajte svoj set
                 </Link>
                 <a href="#video" className="textlink">
                   Pogledajte kako djeluje
@@ -136,7 +136,7 @@ export default function Home() {
             <p className="path__title">Hlađenje kod kuće, na terenu i nakon operacije</p>
             <p className="path__text">Hladni oblog bez zamrzivača i bez ozeblina. Zavoj stavite i skinete sami.</p>
             <div className="actions">
-              <span className="btn btn--light">Naručite svoj set</span>
+              <span className="btn btn--light">Rezervirajte svoj set</span>
             </div>
           </div>
         </Link>

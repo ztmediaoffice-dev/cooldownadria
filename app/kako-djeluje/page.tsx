@@ -48,7 +48,7 @@ export default function Page() {
               </p>
               <div className="actions">
                 <Link href="/narudzba" className="btn">
-                  Naručite svoj set
+                  Rezervirajte svoj set
                 </Link>
                 <Link href="/upute" className="btn btn--ghost">
                   Upute za primjenu

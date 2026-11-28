@@ -157,7 +157,7 @@ export function Header() {
             Zatražite demonstraciju
           </Link>
           <Link href="/narudzba" className="btn btn--s">
-            Naručite svoj set
+            Rezervirajte svoj set
           </Link>
         </div>
         <button
@@ -198,7 +198,7 @@ export function Header() {
           ))}
           <Link href="/kontakt">Kontakt</Link>
           <Link href="/zahtjev">Zatražite demonstraciju</Link>
-          <Link href="/narudzba">Naručite svoj set</Link>
+          <Link href="/narudzba">Rezervirajte svoj set</Link>
         </nav>
       </div>
     </header>

@@ -19,7 +19,7 @@ export default function Page() {
           <Faq />
         </div>
       </section>
-      <Closing title="Niste našli odgovor?" text="Pošaljite nam pitanje. Odgovaramo osobno." primary={{ href: "/kontakt", label: "Pošaljite pitanje" }} secondary={{ href: "/narudzba", label: "Naručite svoj set" }} variant="calm" secondaryFirst />
+      <Closing title="Niste našli odgovor?" text="Pošaljite nam pitanje. Odgovaramo osobno." primary={{ href: "/kontakt", label: "Pošaljite pitanje" }} secondary={{ href: "/narudzba", label: "Rezervirajte svoj set" }} variant="calm" secondaryFirst />
       <FaqJsonLd />
     </div>
   );

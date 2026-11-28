@@ -161,7 +161,7 @@ export function Steps() {
 // proizvoda, a CTA je izvan njega. Red "Preporučeno za vas" (ispod naziva, izvan linka)
 // ima rezerviran prostor i vidljiv je samo na preporučenoj kartici, pa se sadržaj ne pomiče.
 export function ChooserCard({ p, recommended }: { p: Product; recommended: boolean }) {
-  const ctaText = p.slug === "fix-aid" ? "Naručite FIX AID" : "Naručite svoj set";
+  const ctaText = p.slug === "fix-aid" ? "Rezervirajte FIX AID" : "Rezervirajte svoj set";
   return (
     <article className={`product product--chooser${recommended ? " product--feature" : ""}`}>
       <Link href={`/proizvodi/${p.slug}`} className="product__head">
@@ -200,7 +200,7 @@ export function ChooserCard({ p, recommended }: { p: Product; recommended: boole
 // Tekst i pristupačni naziv CTA-a za narudžbu proizvoda. FIX AID nije set, pa ima vlastiti
 // tekst; kod setova pristupačni naziv počinje vidljivim tekstom i dodaje naziv proizvoda.
 export function orderCta(p: Product) {
-  const text = p.slug === "fix-aid" ? "Naručite FIX AID" : "Naručite svoj set";
+  const text = p.slug === "fix-aid" ? "Rezervirajte FIX AID" : "Rezervirajte svoj set";
   return { text, ariaLabel: p.slug === "fix-aid" ? undefined : `${text}, ${p.name}` };
 }
 
@@ -357,8 +357,8 @@ export function Safety({ heading = "h2" }: { heading?: "h2" | "h3" }) {
 
 export function Closing({
   title = "Hlađenje bez leda.",
-  text = "Pošaljite narudžbu ili upit. Javit ćemo vam se s cijenom i uvjetima dostave.",
-  primary = { href: "/narudzba", label: "Naručite svoj set" },
+  text = "Isporuke kreću početkom 2027. Rezervirajte svoj set već sada, rezervacija ništa ne obvezuje.",
+  primary = { href: "/narudzba", label: "Rezervirajte svoj set" },
   secondary = { href: "/zahtjev", label: "Zatražite demonstraciju" },
   variant = "default",
   secondaryFirst = false,

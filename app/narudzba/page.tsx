@@ -8,9 +8,9 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   // SEO tekstovi 14.11.2026. (SEO-KLJUCNE-RIJECI.md); bez en i em crtica.
-  title: "Cool Down cijena i narudžba",
+  title: "Cool Down cijena i rezervacija",
   description:
-    "Naručite Cool Down set. Cijenu i uvjete dostave šaljemo na upit, a narudžbu potvrđujete tek tada.",
+    "Rezervirajte Cool Down set. Isporuke kreću početkom 2027. Rezervacija ništa ne obvezuje, a cijenu i uvjete dostave šaljemo na upit.",
   ...pageUrls("/narudzba"),
 };
 
@@ -22,19 +22,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   return (
     <div className="page-calm">
       <PageHero
-        crumbs={[{ label: "Narudžba" }]}
-        title={parts ? "Upit za pojedinačne dijelove" : "Naručite svoj set"}
+        crumbs={[{ label: "Rezervacija" }]}
+        title={parts ? "Rezervacija pojedinačnih dijelova" : "Rezervirajte svoj set"}
         lead={
           parts
-            ? "Odaberite dijelove i količine. Javit ćemo vam se s cijenom i uvjetima dostave, a narudžbu potvrđujete tek tada."
-            : "Odaberite jedan ili više proizvoda. Javit ćemo vam se s cijenom i uvjetima dostave, a narudžbu potvrđujete tek tada."
+            ? "Isporuke kreću početkom 2027. Odaberite dijelove i količine i rezervirajte ih sada. Prije isporuke javit ćemo vam se s cijenom i uvjetima dostave, a narudžbu potvrđujete tek tada. Rezervacija ništa ne obvezuje."
+            : "Isporuke kreću početkom 2027. Odaberite proizvode i rezervirajte ih sada. Prije isporuke javit ćemo vam se s cijenom i uvjetima dostave, a narudžbu potvrđujete tek tada. Rezervacija ništa ne obvezuje."
         }
       />
       <section className="sect sect--tight-top">
         <div className="wrap split">
           <div className="aside-card">
             <p>
-              <strong>Što slijedi:</strong> pregledat ćemo upit i javiti vam se e-mailom ili telefonom.
+              <strong>Što slijedi:</strong> prije početka isporuka javit ćemo vam se e-mailom ili telefonom.
             </p>
             <p>{SITE.delivery}.</p>
             {SITE.whatsapp ? (
@@ -42,8 +42,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                 <OrderWhatsApp
                   fallback={
                     parts
-                      ? "Pozdrav, zanimaju me pojedinačni dijelovi za Cool Down."
-                      : `Pozdrav, želim naručiti Cool Down ${item?.name ?? "set"}.`
+                      ? "Pozdrav, želim rezervirati pojedinačne dijelove za Cool Down."
+                      : `Pozdrav, želim rezervirati Cool Down ${item?.name ?? "set"}.`
                   }
                 />
               </p>

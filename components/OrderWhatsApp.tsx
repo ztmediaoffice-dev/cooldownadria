@@ -10,10 +10,10 @@ import { waLink } from "@/lib/site";
 export function OrderWhatsApp({ fallback }: { fallback: string }) {
   const lines = useSyncExternalStore(orderStore.subscribe, orderStore.get, orderStore.getServer);
   const list = linesText(lines);
-  const text = list ? `Pozdrav, želim naručiti: ${list}.` : fallback;
+  const text = list ? `Pozdrav, želim rezervirati: ${list}.` : fallback;
   return (
     <a className="btn btn--ghost" href={waLink(text)} rel="noopener" target="_blank">
-      Naručite preko WhatsAppa
+      Rezervirajte preko WhatsAppa
     </a>
   );
 }

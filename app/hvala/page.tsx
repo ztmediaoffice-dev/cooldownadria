@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 const TEXT: Record<string, { title: string; text: string }> = {
   narudzba: {
-    title: "Narudžba je poslana.",
-    text: "Javit ćemo vam se s cijenom i uvjetima dostave. Narudžbu potvrđujete tek tada.",
+    title: "Rezervacija je poslana.",
+    text: "Isporuke kreću početkom 2027. Prije isporuke javit ćemo vam se s cijenom i uvjetima dostave, a narudžbu potvrđujete tek tada.",
   },
   demonstracija: {
     title: "Zahtjev za demonstraciju je poslan.",
