@@ -7,7 +7,8 @@ export const OG_BASE = {
   type: "website",
   locale: "hr_HR",
   siteName: "Cooldown Adria",
-  images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Cool Down: hlađenje bez leda" }],
+  // Slika za dijeljenje (28.11.2026.): samo logo na tamnoplavoj, bez teksta.
+  images: [{ url: "/og-logo.jpg", width: 1200, height: 630, alt: "Cooldown Adria" }],
 } satisfies NonNullable<Metadata["openGraph"]>;
 
 /**
