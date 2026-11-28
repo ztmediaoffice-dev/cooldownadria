@@ -52,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <div>
               <h1 className="page-title">{p.name}</h1>
               <p className="lead">{p.forWhom}</p>
-              <p className="pd__claim mt-m">Hladi na 7 do 10&nbsp;°C</p>
+              <p className="pd__claim mt-m">Snižava temperaturu za 7 do 10&nbsp;°C</p>
               <dl className="factlist mt-m">
                 <div>
                   <dt>Sadržaj</dt>

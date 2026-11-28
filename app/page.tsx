@@ -21,7 +21,7 @@ import { pageUrls } from "@/lib/seo";
 export const metadata: Metadata = {
   title: { absolute: "Cool Down hladni oblozi: hlađenje bez leda | Cooldown Adria" },
   description:
-    "Cool Down hladni oblozi za koljeno, gležanj i rame, bez leda i zamrzivača. Pamučni zavoj s ICE FLUID-om hladi na 7 do 10 °C, 2 do 3 sata.",
+    "Cool Down hladni oblozi za koljeno, gležanj i rame, bez leda i zamrzivača. Pamučni zavoj s ICE FLUID-om snižava temperaturu tkiva za 7 do 10 °C, 2 do 3 sata.",
   ...pageUrls("/"),
 };
 
@@ -59,7 +59,7 @@ export default function Home() {
             </div>
             <div className="hero__visual">
               <HeroVideo />
-              <p className="hero__note">Hladi na 7 do 10&nbsp;°C.</p>
+              <p className="hero__note">Snižava temperaturu tkiva za 7 do 10&nbsp;°C, na oko&nbsp;30&nbsp;°C.</p>
             </div>
             <div className="hero__more">
               <div className="actions" data-mobilebar-hide>

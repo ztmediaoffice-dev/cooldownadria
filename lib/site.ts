@@ -30,7 +30,7 @@ export const SITE: Site = {
   indexable: process.env.NEXT_PUBLIC_INDEXABLE === "true",
 };
 
-export const CLAIM_TEMP = "Hladi na 7 do 10 °C";
+export const CLAIM_TEMP = "Snižava temperaturu tkiva za 7 do 10 °C";
 
 // Profili na mrežama (potvrdio korisnik 15.11.2026.). Prikazuju se u footeru.
 export const SOCIAL = [

@@ -33,7 +33,7 @@ export const PRODUCTS: Product[] = [
     uses: "oko 40 primjena",
     seoTitle: "Cool Down PROFESSIONAL SET za klubove",
     seoDescription:
-      "Za fizioterapeute, klubove i oporavak nakon operacije: ICE FLUID 250 ml (oko 40 primjena), 2 pamučna zavoja, fiksirni zavoj i mješalica. Hladi na 7 do 10 °C.",
+      "Za fizioterapeute, klubove i oporavak nakon operacije: ICE FLUID 250 ml (oko 40 primjena), 2 pamučna zavoja, fiksirni zavoj i mješalica. Snižava temperaturu za 7 do 10 °C.",
   },
   {
     slug: "first-aid-set",
@@ -63,7 +63,7 @@ export const PRODUCTS: Product[] = [
     contents: ["Gotov natopljeni zavoj 10 cm × 1,5 m"],
     seoTitle: "Cool Down FIX AID, gotov hladni oblog",
     seoDescription:
-      "Gotov natopljeni zavoj za hlađenje, 10 cm × 1,5 m. Otvori, omotaj, gotovo: bez miješanja, na terenu, u autu ili na putu. Hladi na 7 do 10 °C.",
+      "Gotov natopljeni zavoj za hlađenje, 10 cm × 1,5 m. Otvori, omotaj, gotovo: bez miješanja, na terenu, u autu ili na putu. Snižava temperaturu za 7 do 10 °C.",
   },
 ];
 
@@ -204,7 +204,7 @@ export const APPLICATIONS: Application[] = [
     recommended: "professional-set",
     seoTitle: "Hladni oblog nakon operacije, bez leda",
     seoDescription:
-      "Hladni oblog koji pacijent nakon operacije nosi kod kuće, bez leda iz zamrzivača i bez ozeblina. Hladi na 7 do 10 °C, a stavlja se 2 do 3 puta dnevno.",
+      "Hladni oblog koji pacijent nakon operacije nosi kod kuće, bez leda iz zamrzivača i bez ozeblina. Snižava temperaturu za 7 do 10 °C, a stavlja se 2 do 3 puta dnevno.",
     bodyTitle: "Hlađenje nakon operacije, kod kuće",
   },
   {
@@ -217,12 +217,12 @@ export const APPLICATIONS: Application[] = [
     body: [
       "Sve su to indikacije koje proizvođač navodi za ozljede udova.",
       "ICE FLUID ne treba hladnjak ni zamrzivač, pa je hladni oblog za gležanj ili koljeno pri ruci i kad nakon udarca ili uganuća nastane oteklina. Dovoljno ga je pomiješati s vodom, natopiti njime zavoj i omotati zglob. FIX AID je već natopljen.",
-      "Zavoj hladi na 7 do 10 °C i, za razliku od leda, ne stvara ozebline.",
+      "Zavoj snižava temperaturu tkiva za 7 do 10 °C, na oko 30 °C, pa za razliku od leda ne stvara ozebline.",
     ],
     recommended: "first-aid-set",
     seoTitle: "Hladni oblog za uganuće gležnja i ozljede",
     seoDescription:
-      "Uganuće gležnja, nagnječenje, istegnuće ili tupa ozljeda: Cool Down hladni oblog je spreman odmah, bez zamrzivača. Hladi na 7 do 10 °C i ne stvara ozebline.",
+      "Uganuće gležnja, nagnječenje, istegnuće ili tupa ozljeda: Cool Down hladni oblog je spreman odmah, bez zamrzivača. Snižava temperaturu za 7 do 10 °C i ne stvara ozebline.",
     bodyTitle: "Hladni oblozi za uganuće zgloba i udarac",
   },
   {
@@ -248,7 +248,7 @@ export const APPLICATIONS: Application[] = [
 export const BENEFITS = [
   {
     title: "Ne stvara ozebline",
-    text: "Hladi na 7 do 10 °C. Led pada prema 0 °C i zato se mora skidati.",
+    text: "Snižava temperaturu tkiva za 7 do 10 °C, na oko 30 °C. Led hladi mnogo jače i zato se skida nakon najviše 20 minuta.",
     source: false,
   },
   {
@@ -330,7 +330,7 @@ export const PARTNER_MODELS = [
   },
   {
     title: "Preporučujete ga",
-    text: "Pacijent naručuje preko weba, a vaša preporuka se bilježi.",
+    text: "Pacijentu preporučite Cool Down, a on ga naručuje preko weba ili WhatsAppa.",
   },
 ];
 
@@ -370,12 +370,12 @@ export const FAQ = [
   {
     id: "led",
     q: "Je li Cool Down isto što i led?",
-    a: "Nije. Led hladi naglo i pada prema 0 °C, pa se mora skidati. Cool Down hladi na 7 do 10 °C i ne stvara ozebline, pa može hladiti 2 do 3 sata.",
+    a: "Nije. Led hladi naglo i jako, pa se skida nakon najviše 20 minuta. Cool Down snižava temperaturu tkiva za 7 do 10 °C, na oko 30 °C, pa ne stvara ozebline i može hladiti 2 do 3 sata.",
   },
   {
     id: "trajanje",
     q: "Koliko dugo se drže hladni oblozi?",
-    a: "2 do 3 sata, dok se zavoj ne osuši. Hlađenje se može ponavljati koliko treba, a nakon operacije 2 do 3 puta dnevno.",
+    a: "Oko 2 sata hladi ujednačeno, a zatim se temperatura još oko sat vremena polako vraća na tjelesnu. Hlađenje se može ponavljati koliko treba, a nakon operacije 2 do 3 puta dnevno.",
   },
   {
     id: "preko-noci",
