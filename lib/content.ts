@@ -274,7 +274,7 @@ export const BENEFITS = [
 // (ice packs; how long to ice), Farion i sur., CMAJ 2008 (vapocoolant, PMID 18591524), Poison Control (ethyl chloride, smrzotine).
 // Prikazani su ispod tabele (COMPARISON_SOURCES). Cool Down stupac: registar tvrdnji.
 export const COMPARISON = [
-  { row: "Trajanje", cd: "2 do 3 sata", ice: "Do 20 minuta, zatim pauza od 2 do 3 sata", spray: "Kratko, učinak brzo prolazi" },
+  { row: "Trajanje", cd: "2 do 3 sata", ice: "Do 20 minuta, svaka 2 do 3 sata", spray: "Kratko, učinak brzo prolazi" },
   { row: "Priprema", cd: "Spreman odmah, bez zamrzivača", ice: "Treba zamrzivač", spray: "Spreman odmah" },
   { row: "Kretanje", cd: "Bez ograničenja pokretljivosti", ice: "Oblog se drži ili veže", spray: "Bez ograničenja" },
   { row: "Ozebline", cd: "Ne stvara ozebline", ice: "Rizik ako se drži dulje od 20 minuta", spray: "Rizik ako se prska predugo" },
