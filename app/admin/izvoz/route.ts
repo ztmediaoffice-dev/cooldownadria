@@ -6,7 +6,7 @@ import { MODES, ROUNDS, STAGES } from "@/lib/admin/shared";
 // Vrijednost koja počinje znakom formule dobiva apostrof, da je Excel ne izvrši (podaci stižu i s javnog obrasca).
 const cell = (v: unknown) => {
   let s = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/^[=+\-@\t\r]/.test(s) && !/^\+\d[\d\s()/-]*$/.test(s)) s = "'" + s;
   return `"${s.replace(/"/g, '""')}"`;
 };
 const csv = (rows: unknown[][]) => "﻿" + rows.map((r) => r.map(cell).join(";")).join("\r\n");

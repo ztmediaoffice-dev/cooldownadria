@@ -4,16 +4,11 @@ import { CalendarClock, Camera, Check, ImagePlus, Phone, PhoneMissed, Settings2,
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { report, saveMessage, savePhone, savePhoto } from "@/app/admin/actions";
-import { DEALS, hrDate, messageFor, REASONS, STAGES, waNumber, type Contact } from "@/lib/admin/shared";
+import { addDays, DEALS, hrDate, messageFor, REASONS, STAGES, waNumber, type Contact } from "@/lib/admin/shared";
 import { Avatar, WaIcon } from "./bits";
 
 export type Outcome = Omit<Parameters<typeof report>[0], "id">;
 
-const iso = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 const LATER: [string, number][] = [["Sutra", 1], ["Za 3 dana", 3], ["Za tjedan", 7], ["Za mjesec", 30]];
 
 const mobile = () => /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
@@ -60,8 +55,9 @@ async function shrink(file: Blob): Promise<string> {
   return cv.toDataURL("image/jpeg", 0.82);
 }
 
-export function Person({ c, onOutcome, onPhone, focusPhone }: {
+export function Person({ c, today, onOutcome, onPhone, focusPhone }: {
   c: Contact;
+  today: string;
   onOutcome?: (o: Outcome) => void;
   onPhone?: () => void;
   focusPhone?: boolean;
@@ -219,7 +215,7 @@ export function Person({ c, onOutcome, onPhone, focusPhone }: {
             ) : null}
             <button type="button" className="oc" data-k="da" aria-expanded={open === "dogovoreno"} onClick={() => toggle("dogovoreno")}><Check size={20} aria-hidden="true" /> Dogovoreno</button>
             <button type="button" className="oc" aria-expanded={open === "kasnije"} onClick={() => toggle("kasnije")}><CalendarClock size={20} aria-hidden="true" /> Kasnije</button>
-            <button type="button" className="oc" disabled={busy} onClick={() => send({ kind: "pokusaj" })}><PhoneMissed size={20} aria-hidden="true" /> Bez odgovora</button>
+            <button type="button" className="oc" disabled={busy || c.stage === "odbio"} onClick={() => send({ kind: "pokusaj" })}><PhoneMissed size={20} aria-hidden="true" /> Bez odgovora</button>
             <button type="button" className="oc" aria-expanded={open === "ne"} onClick={() => toggle("ne")}><ThumbsDown size={20} aria-hidden="true" /> Ne zanima</button>
           </div>
           {open === "dogovoreno" ? (
@@ -233,7 +229,7 @@ export function Person({ c, onOutcome, onPhone, focusPhone }: {
                 <div className="pp-date">
                   <label>
                     {deal === "prikaz" ? "Kada je prikaz?" : "Kada se opet javljaš?"}
-                    <input type="date" min={iso(0)} value={date} onChange={(e) => setDate(e.target.value)} />
+                    <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
                   </label>
                   <button type="button" className="bb" disabled={busy || !date} onClick={() => send({ kind: "dogovoreno", deal, date })}>Spremi</button>
                 </div>
@@ -244,13 +240,13 @@ export function Person({ c, onOutcome, onPhone, focusPhone }: {
             <div className="pp-more">
               <div className="chips">
                 {LATER.map(([l, n]) => (
-                  <button key={l} type="button" className="ch" disabled={busy} onClick={() => send({ kind: "kasnije", date: iso(n) })}>{l}</button>
+                  <button key={l} type="button" className="ch" disabled={busy} onClick={() => send({ kind: "kasnije", date: addDays(today, n) })}>{l}</button>
                 ))}
               </div>
               <div className="pp-date">
                 <label>
                   Ili odaberi dan
-                  <input type="date" min={iso(0)} value={date} onChange={(e) => setDate(e.target.value)} />
+                  <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
                 </label>
                 <button type="button" className="bb" disabled={busy || !date} onClick={() => send({ kind: "kasnije", date })}>Spremi</button>
               </div>

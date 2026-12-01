@@ -1,6 +1,6 @@
 import "server-only";
 
-/** E-mail panela (kod za prijavu, nova lozinka). U razvoju bez ključa ispisuje tekst u konzolu. */
+/** E-mail panela (kod za prijavu). U razvoju bez ključa ispisuje tekst u konzolu. */
 export async function sendMail(to: string, subject: string, text: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {

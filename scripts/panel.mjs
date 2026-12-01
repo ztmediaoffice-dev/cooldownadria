@@ -2,8 +2,7 @@
 //   node scripts/panel.mjs baza                        kreira ili dopunjuje tablice
 //   node scripts/panel.mjs uvoz <kontakti.json>        uvozi kontakte (samo u praznu tablicu)
 //   node scripts/panel.mjs poruke <poruke.json>       upisuje pripremljene WhatsApp poruke (samo prazne)
-//   node scripts/panel.mjs korisnik <e-mail> [ime]     dodaje korisnika i ispisuje poveznicu za lozinku (24 h)
-import { createHash, randomBytes } from "node:crypto";
+//   node scripts/panel.mjs korisnik <e-mail> [ime]     daje pristup panelu tom e-mailu
 import { readFileSync } from "node:fs";
 import postgres from "postgres";
 
@@ -52,12 +51,9 @@ try {
     console.log(`Slika: ${a}`, r.length ? "upisana" : "preskočena");
   } else if (cmd === "korisnik" && a?.includes("@")) {
     const email = a.trim().toLowerCase();
-    const [u] = await sql`insert into prodaja.users (email, name) values (${email}, ${b ?? ""})
-      on conflict (email) do update set active = true returning id`;
-    const t = randomBytes(32).toString("base64url");
-    await sql`insert into prodaja.tokens (token_hash, user_id, expires_at)
-      values (${createHash("sha256").update(t).digest("hex")}, ${u.id}, now() + interval '24 hours')`;
-    console.log(`Poveznica za lozinku (24 h): ${local ? "http://localhost:3301" : "https://cooldownadria.com"}/admin/lozinka#${t}`);
+    await sql`insert into prodaja.users (email, name) values (${email}, ${b ?? ""})
+      on conflict (email) do update set active = true`;
+    console.log(`Pristup ima: ${email}`);
   } else console.log("Naredbe: baza | uvoz <json> | poruke <json> | korisnik <e-mail> [ime]");
 } catch (e) {
   console.error(e.message);

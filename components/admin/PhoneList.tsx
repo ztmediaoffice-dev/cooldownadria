@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { savePhone } from "@/app/admin/actions";
-import { waNumber } from "@/lib/admin/shared";
+import { validPhone } from "@/lib/admin/shared";
 
 type Item = { id: string; name: string; hint: string };
 
@@ -12,7 +12,7 @@ function Row({ i }: { i: Item }) {
   const [busy, start] = useTransition();
   const save = () => {
     if (!v.trim() || state === "ok") return;
-    if (!waNumber(v)) return setState("err");
+    if (!validPhone(v)) return setState("err");
     start(async () => {
       try {
         setState((await savePhone(i.id, v, true)).ok ? "ok" : "err");

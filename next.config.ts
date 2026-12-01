@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "private, no-store" },
         ],
       },
+      // Slika ima verziju u adresi (?v=), pa se smije čuvati u pregledniku prijavljene osobe.
+      {
+        source: "/admin/slika/:path*",
+        headers: [{ key: "Cache-Control", value: "private, max-age=604800" }],
+      },
     ];
   },
 };

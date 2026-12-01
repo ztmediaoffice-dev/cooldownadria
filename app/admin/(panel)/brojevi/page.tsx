@@ -10,7 +10,7 @@ export default async function Page() {
     .sort((a, b) => a.round - b.round || a.name.localeCompare(b.name, "hr"));
   return (
     <Sub title="Upiši brojeve">
-      <p className="adm-goal">Upiši broj i prijeđi na sljedeći. Sprema se samo.</p>
+      <p className="adm-goal">Upiši broj i prijeđi na sljedeći. Sprema se samo. Strane brojeve upiši s pozivnim, npr. +386.</p>
       {all.length ? (
         <PhoneList items={all.map((c) => ({ id: c.id, name: c.name, hint: c.org || c.city || c.about }))} />
       ) : (

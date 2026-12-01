@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { isMode, linesText, toLines, validateInquiry } from "@/lib/inquiry";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { saveInquiry } from "@/lib/admin/data";
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
     .join("\n");
 
   // Upit ide i u panel (/admin/upiti). Bez baze ili uz grešku e-mail ide kao i prije.
-  const saved = await saveInquiry(mode, data);
+  const saving = saveInquiry(mode, data);
 
   const key = process.env.RESEND_API_KEY;
   const to = process.env.UPIT_EMAIL;
@@ -120,13 +120,14 @@ export async function POST(req: Request) {
   if (!key || !to) {
     if (process.env.NODE_ENV === "production") {
       console.error("[upit] RESEND_API_KEY ili UPIT_EMAIL nisu postavljeni");
-      return saved ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false }, { status: 500 });
+      return (await saving) ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false }, { status: 500 });
     }
     console.log(`[upit] ${subject}\n${text}`);
+    await saving;
     return NextResponse.json({ ok: true, dev: true });
   }
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const sending = fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -137,12 +138,16 @@ export async function POST(req: Request) {
       text,
       reply_to: data.email || undefined,
     }),
-  });
+    signal: AbortSignal.timeout(9000),
+  }).catch(() => null);
+  const res = await sending;
 
-  if (!res.ok) {
-    console.error("[upit] Resend greška", res.status, await res.text());
+  if (!res?.ok) {
+    console.error("[upit] Resend greška", res?.status, await res?.text());
     // Spremljen upit nije izgubljen, pa kupac ne dobiva grešku i ne šalje ga dvaput.
-    return saved ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false }, { status: 502 });
+    return (await saving) ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false }, { status: 502 });
   }
+  // E-mail je otišao: kupac ne čeka bazu, zapis se dovršava nakon odgovora.
+  after(() => saving);
   return NextResponse.json({ ok: true });
 }

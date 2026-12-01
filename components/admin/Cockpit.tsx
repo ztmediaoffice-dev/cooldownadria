@@ -3,6 +3,7 @@
 import { Hash, Inbox, Menu, Phone, Plus, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { report } from "@/app/admin/actions";
 import type { Goals } from "@/lib/admin/data";
@@ -43,12 +44,12 @@ export function Cockpit({ items, today, goals, inquiries }: { items: Contact[]; 
   const search = useRef<HTMLInputElement>(null);
 
   const due = useMemo(
-    () => all.filter((c) => c.due && c.due <= today && c.stage !== "odbio").sort((a, b) => a.due!.localeCompare(b.due!) || byQueue(a, b)),
+    () => all.filter((c) => c.round > 0 && c.due && c.due <= today && c.stage !== "odbio").sort((a, b) => a.due!.localeCompare(b.due!) || byQueue(a, b)),
     [all, today],
   );
   const queue = useMemo(() => [...due, ...all.filter(isNew).sort(byQueue)].slice(0, Math.max(6, due.length)), [all, due]);
   const soon = useMemo(
-    () => all.filter((c) => c.due && c.due > today && c.due <= addDays(today, 7) && c.stage !== "odbio").sort((a, b) => a.due!.localeCompare(b.due!)),
+    () => all.filter((c) => c.round > 0 && c.due && c.due > today && c.due <= addDays(today, 7) && c.stage !== "odbio").sort((a, b) => a.due!.localeCompare(b.due!)),
     [all, today],
   );
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -93,7 +94,7 @@ export function Cockpit({ items, today, goals, inquiries }: { items: Contact[]; 
     start(async () => {
       const stage =
         o.kind === "poruka" ? (c.stage === "novo" ? "poruka" : c.stage)
-        : o.kind === "kasnije" ? (c.stage === "novo" || c.stage === "poruka" ? "kontaktiran" : c.stage)
+        : o.kind === "kasnije" ? (["novo", "poruka", "odbio"].includes(c.stage) ? "kontaktiran" : c.stage)
         : o.kind === "dogovoreno" ? (o.deal ?? c.stage)
         : o.kind === "prikaz_odrzan" || o.kind === "odbio" ? o.kind
         : c.stage;
@@ -108,6 +109,17 @@ export function Cockpit({ items, today, goals, inquiries }: { items: Contact[]; 
       }
     });
   };
+
+  // Kartica ostavljena otvorena preko ponoći dobiva današnji popis čim se opet pogleda.
+  const router = useRouter();
+  useEffect(() => {
+    const on = () => {
+      const now = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zagreb" }).format(new Date());
+      if (document.visibilityState === "visible" && now !== today) router.refresh();
+    };
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, [today, router]);
 
   // Tipkovnica na računalu: ↑ ↓ osoba, W WhatsApp, N poziv, / pretraga.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -157,8 +169,9 @@ export function Cockpit({ items, today, goals, inquiries }: { items: Contact[]; 
 
   const person = cur ? (
     <Person
-      key={cur.id}
+      key={`${cur.id}-${cur.stage}`}
       c={cur}
+      today={today}
       focusPhone={!wide && sheet && typeNum}
       onOutcome={(o) => outcome(cur, o)}
       onPhone={() => {
@@ -263,7 +276,7 @@ export function Cockpit({ items, today, goals, inquiries }: { items: Contact[]; 
         <ul className="ck-ul" key={words.length ? "q" : group}>{list.map(row)}</ul>
         {group === "danas" && !words.length && soon.length ? (
           <>
-            <h2 className="ck-soon">Čekaš odgovor i sljedećih 7 dana</h2>
+            <h2 className="ck-soon">Sljedećih 7 dana</h2>
             <ul className="ck-ul ck-ul--soon">{soon.map(row)}</ul>
           </>
         ) : null}

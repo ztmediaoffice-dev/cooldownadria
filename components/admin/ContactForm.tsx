@@ -44,12 +44,13 @@ export function ContactForm({ c }: { c?: Contact }) {
         </select>
       </label>
       <label>
-        Obraćaš mu se s
+        Obraćanje
         <select name="tone" defaultValue={c?.tone ?? "ti"}>
           <option value="ti">ti</option>
           <option value="vi">Vi</option>
         </select>
       </label>
+      <label>Pozdrav u porukama<input name="greet" defaultValue={c?.greet} maxLength={80} placeholder="npr. Bok Ivane" /></label>
       <label>WhatsApp poruka (prva)<textarea name="message" rows={7} defaultValue={c?.message} maxLength={1500} placeholder="Prazno: složit će se sama" /></label>
       <label>Bilješka<textarea name="note" rows={4} defaultValue={c?.note} maxLength={2000} /></label>
       {s.error ? <p className="adm-err" role="alert">{s.error}</p> : null}

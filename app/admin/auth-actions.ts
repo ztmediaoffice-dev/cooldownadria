@@ -1,40 +1,30 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  MIN_PASSWORD, allow, checkPassword, endSession, getChallenge, hashPassword, ip, isTrusted, newCode, newToken,
-  setChallenge, sha, startSession, trustDevice,
-} from "@/lib/admin/auth";
+import { allow, endSession, getChallenge, ip, newCode, setChallenge, sha, startSession } from "@/lib/admin/auth";
 import { dbConfigured, sql } from "@/lib/admin/db";
 import { sendMail } from "@/lib/admin/mail";
-import { SITE } from "@/lib/site";
 
-export type FormState = { error?: string; info?: string; step?: "code" };
+export type FormState = { error?: string; step?: "code" };
 const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").slice(0, max);
-const TOO_MANY = "Previše pokušaja. Pokušaj ponovno za 15 minuta.";
+const TOO_MANY = "Previše pokušaja. Pokušaj ponovno kasnije.";
 
-export async function login(_: FormState, f: FormData): Promise<FormState> {
+export async function sendCode(_: FormState, f: FormData): Promise<FormState> {
   if (!dbConfigured()) return { error: "Panel još nije povezan s bazom." };
   const email = str(f, "email").trim().toLowerCase();
-  const pw = str(f, "password");
-  const okIp = await allow(`login-ip:${await ip()}`, 20, 15);
-  const okMail = await allow(`login:${email}`, 6, 15);
-  if (!okIp || !okMail) return { error: TOO_MANY };
+  if (!(await allow(`login-ip:${await ip()}`, 15, 15))) return { error: TOO_MANY };
   const db = sql();
-  const [u] = await db`select id, password_hash from prodaja.users where email = ${email} and active`;
-  if (!(await checkPassword(pw, u?.password_hash)) || !u) return { error: "E-mail ili lozinka nisu ispravni." };
-  if (await isTrusted(u.id)) {
-    await startSession(u.id);
-    redirect("/admin");
-  }
+  const [u] = await db`select id from prodaja.users where email = ${email} and active`;
+  if (!u) return { error: "Ovaj e-mail nema pristup." };
+  // Kod je jedina provjera, pa je ukupan broj kodova po računu ograničen.
+  if (!(await allow(`code15:${u.id}`, 5, 15)) || !(await allow(`code24:${u.id}`, 30, 24 * 60))) return { error: TOO_MANY };
   const code = newCode();
-  await db`delete from prodaja.challenges where user_id = ${u.id}`;
   const [c] = await db`insert into prodaja.challenges (user_id, code_hash, expires_at)
-    values (${u.id}, ${sha(u.id + code)}, now() + interval '10 minutes') returning id`;
+    values (${u.id}, ${sha(u.id + code)}, now() + interval '15 minutes') returning id`;
   const sent = await sendMail(
     email,
     `${code} je tvoj kod za prijavu`,
-    `Kod za prijavu na Cooldown Adria panel: ${code}\n\nVrijedi 10 minuta. Ako se nisi prijavljivao, promijeni lozinku.`,
+    `Kod za prijavu na Cooldown Adria panel: ${code}\n\nVrijedi 15 minuta. Na ovom uređaju ostaješ trajno prijavljen.\nAko se nisi prijavljivao, zanemari poruku i nikome ne šalji kod.`,
   );
   if (!sent) return { error: "Kod nije poslan. Pokušaj ponovno." };
   await setChallenge(c.id);
@@ -52,60 +42,21 @@ export async function verifyCode(_: FormState, f: FormData): Promise<FormState> 
     ? await db`update prodaja.challenges set tries = tries + 1
         where id = ${id} and tries < 5 and expires_at > now() returning id, user_id, code_hash`
     : [];
-  if (!c) return { error: "Kod je istekao. Prijavi se ponovno." };
+  if (!c) return { error: "Kod je istekao. Zatraži novi." };
   if (sha(c.user_id + code) !== c.code_hash) return { step: "code", error: "Kod nije ispravan." };
   const used = await db`delete from prodaja.challenges where id = ${c.id} returning id`;
-  if (!used.length) return { error: "Kod je već iskorišten. Prijavi se ponovno." };
-  if (f.get("trust") === "da") await trustDevice(c.user_id);
+  if (!used.length) return { error: "Kod je već iskorišten. Zatraži novi." };
+  await db`delete from prodaja.challenges where user_id = ${c.user_id}`;
   await startSession(c.user_id);
   redirect("/admin");
 }
 
-export async function forgot(_: FormState, f: FormData): Promise<FormState> {
-  if (!dbConfigured()) return { error: "Panel još nije povezan s bazom." };
-  const email = str(f, "email").trim().toLowerCase();
-  const okIp = await allow(`forgot-ip:${await ip()}`, 10, 60);
-  const okMail = await allow(`forgot:${email}`, 3, 60);
-  const info = "Ako račun postoji, poslali smo poveznicu na e-mail.";
-  if (!okIp || !okMail) return { info };
-  const db = sql();
-  const [u] = await db`select id from prodaja.users where email = ${email} and active`;
-  if (u) {
-    const t = newToken();
-    await db`insert into prodaja.tokens (token_hash, user_id, expires_at)
-      values (${sha(t)}, ${u.id}, now() + interval '30 minutes')`;
-    await sendMail(
-      email,
-      "Nova lozinka za Cooldown Adria panel",
-      `Novu lozinku postavi ovdje (vrijedi 30 minuta):\n${SITE.url}/admin/lozinka#${t}\n\nAko ovo nisi tražio, zanemari poruku.`,
-    );
-  }
-  return { info };
-}
-
-export async function setPassword(_: FormState, f: FormData): Promise<FormState> {
-  if (!dbConfigured()) return { error: "Panel još nije povezan s bazom." };
-  if (!(await allow(`setpw-ip:${await ip()}`, 20, 60))) return { error: TOO_MANY };
-  const pw = str(f, "password");
-  if (pw.length < MIN_PASSWORD) return { error: `Lozinka mora imati najmanje ${MIN_PASSWORD} znakova.` };
-  if (pw !== str(f, "password2")) return { error: "Lozinke nisu iste." };
-  const db = sql();
-  const hash = await hashPassword(pw);
-  const ok = await db.begin(async (tx) => {
-    const [t] = await tx`update prodaja.tokens set used_at = now()
-      where token_hash = ${sha(str(f, "token"))} and used_at is null and expires_at > now() returning user_id`;
-    if (!t) return false;
-    await tx`update prodaja.users set password_hash = ${hash} where id = ${t.user_id}`;
-    await tx`delete from prodaja.sessions where user_id = ${t.user_id}`;
-    await tx`delete from prodaja.devices where user_id = ${t.user_id}`;
-    await tx`update prodaja.tokens set used_at = now() where user_id = ${t.user_id} and used_at is null`;
-    return true;
-  });
-  if (!ok) return { error: "Poveznica je istekla ili je već iskorištena." };
-  redirect("/admin/prijava?nova=1");
-}
-
 export async function logout() {
   if (dbConfigured()) await endSession();
+  redirect("/admin/prijava");
+}
+/** Izgubljen mobitel: odjavljuje račun na svim uređajima. */
+export async function logoutAll() {
+  if (dbConfigured()) await endSession(true);
   redirect("/admin/prijava");
 }

@@ -4,7 +4,7 @@ import { ContactForm } from "@/components/admin/ContactForm";
 import { Person } from "@/components/admin/Person";
 import { Sub } from "@/components/admin/Sub";
 import { requireUser } from "@/lib/admin/auth";
-import { getContact } from "@/lib/admin/data";
+import { getContact, todayIso } from "@/lib/admin/data";
 import { EVENTS, hrDate, TALK } from "@/lib/admin/shared";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -14,7 +14,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { contact, events } = d;
   return (
     <Sub>
-      <Person key={`${contact.id}-${contact.stage}-${contact.message}`} c={contact} />
+      <Person key={`${contact.id}-${contact.stage}-${contact.message}`} c={contact} today={await todayIso()} />
       <details className="adm-fold">
         <summary>Što reći</summary>
         <dl className="adm-talk">

@@ -113,13 +113,22 @@ export type Inquiry = {
 
 export const MODES: Record<string, string> = { narudzba: "Rezervacija", zahtjev: "Zahtjev partnera", kontakt: "Poruka" };
 
-/** 091… → 38591…, +385… → 385…. Prazno ako broj nije upotrebljiv. */
+/** Jedan telefonski broj, i fiksni i strani. */
+export function validPhone(phone: string) {
+  const d = phone.replace(/\(0\)/, "").replace(/[\s()./-]/g, "");
+  return !/[/,;]/.test(phone) && /^\+?\d{6,15}$/.test(d);
+}
+/** Broj za WhatsApp ili prazno. Bez pozivnog broja države prihvaća samo hrvatske mobitele, da poruka ne ode krivoj osobi. */
 export function waNumber(phone: string) {
-  let d = phone.replace(/[^\d+]/g, "");
-  if (d.startsWith("+")) d = d.slice(1);
-  else if (d.startsWith("00")) d = d.slice(2);
-  else if (d.startsWith("0")) d = "385" + d.slice(1);
-  return /^[1-9]\d{7,14}$/.test(d) ? d : "";
+  if (!validPhone(phone)) return "";
+  const d = phone.replace(/\(0\)/, "").replace(/[^\d+]/g, "");
+  if (d.startsWith("+") || d.startsWith("00")) {
+    const n = d.replace(/^(\+|00)/, "").replace(/^(385|386)0/, "$1");
+    return /^[1-9]\d{7,14}$/.test(n) ? n : "";
+  }
+  if (/^38[56][1-9]\d{6,9}$/.test(d)) return d;
+  const m = /^0?(9[125789]\d{6,7})$/.exec(d);
+  return m ? "385" + m[1] : "";
 }
 export function hrDate(iso: string | null) {
   if (!iso) return "";
@@ -128,19 +137,19 @@ export function hrDate(iso: string | null) {
 }
 
 /** Prijedlog poruke; prije slanja se može promijeniti. Tvrdnje su iz registra. */
-function defaultMessage(c: Pick<Contact, "name" | "tone" | "role" | "via" | "channel">) {
+function defaultMessage(c: Contact) {
   const first = c.name.replace(/^dr\.\s*/i, "").split(/[\s(]/)[0];
   const ti = c.tone === "ti";
   if (c.role === "Otvara vrata") {
     return ti
-      ? `Bok ${first}, trebam malu uslugu. Zastupam švicarski Cool Down, hlađenje bez leda, i tražim nekoga u struci komu bih ga mogao pokazati. Najlakše mi je da ga prvo ti pitaš smijem li nazvati. Ako pristane, pošalji mi broj.`
-      : "Poštovani, zastupam švicarski Cool Down, hlađenje bez leda. Znate li nekoga u struci komu bih ga mogao pokazati? Ako pristane, rado ću ga nazvati.";
+      ? `${c.greet || `Bok ${first}`}, trebam malu uslugu. Zastupam švicarski Cool Down, hlađenje bez leda, i tražim nekoga u struci komu bih ga mogao pokazati. Najlakše mi je da ga prvo ti pitaš smijem li nazvati. Ako pristane, pošalji mi broj.`
+      : `${c.greet || "Dobar dan"}, zastupam švicarski Cool Down, hlađenje bez leda. Znate li nekoga u struci komu bih ga mogao pokazati? Ako pristane, rado ću ga nazvati.`;
   }
   if (ti) {
     const where = c.channel === "Fizioterapija" ? " u ordinaciji" : "";
-    return `Bok ${first}, zastupam švicarski Cool Down za Hrvatsku i Sloveniju i mislim da bi ti mogao koristiti${where}. To je hladni oblog bez leda i zamrzivača: pamučni zavoj natopljen ICE FLUID-om, hladi 2 do 3 sata i ne ograničava pokrete. Volio bih ti ga pokazati uživo, treba mi 5 minuta. Kada ti odgovara?`;
+    return `${c.greet || `Bok ${first}`}, zastupam švicarski Cool Down za Hrvatsku i Sloveniju i mislim da bi ti mogao koristiti${where}. To je hladni oblog bez leda i zamrzivača: pamučni zavoj natopljen ICE FLUID-om, hladi 2 do 3 sata i ne ograničava pokrete. Volio bih ti ga pokazati uživo, treba mi 5 minuta. Kada ti odgovara?`;
   }
-  return `Poštovani, ja sam Milan iz Cooldown Adrije, generalnog distributera švicarskog proizvođača Cool Down AG za Hrvatsku i Sloveniju. Cool Down je hladni oblog koji ne treba led ni zamrzivač i hladi 2 do 3 sata. Rado bih vam ga pokazao uživo, traje oko 5 minuta. Kada vam odgovara?`;
+  return `${c.greet || "Dobar dan"}, ja sam Milan iz Cooldown Adrije, generalnog distributera švicarskog proizvođača Cool Down AG za Hrvatsku i Sloveniju. Cool Down je hladni oblog koji ne treba led ni zamrzivač i hladi 2 do 3 sata. Rado bih vam ga pokazao uživo, traje oko 5 minuta. Kada vam odgovara?`;
 }
 
 const FOLLOW: Record<string, [ti: string, vi: string]> = {
@@ -177,7 +186,7 @@ export function messageFor(c: Contact) {
   if (c.stage === "novo") return c.message || defaultMessage(c);
   const ti = c.tone === "ti";
   const first = c.name.replace(/^dr\.\s*/i, "").split(/[\s(]/)[0];
-  const greet = c.greet || (ti ? `Bok ${first}` : "Poštovani");
+  const greet = c.greet || (ti ? `Bok ${first}` : "Dobar dan");
   const f = FOLLOW[c.stage === "ponovljena" ? "narudzba" : c.stage] ?? FOLLOW.kontaktiran;
   return `${greet}, ${f[ti ? 0 : 1]}`;
 }

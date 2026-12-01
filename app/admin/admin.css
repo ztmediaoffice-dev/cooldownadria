@@ -242,7 +242,7 @@
 .pp-step b { color: var(--ice-ink); font-weight: 700; }
 .pp-due { font-weight: 600; font-variant-numeric: tabular-nums; }
 .adm .pp-msg { display: block; margin-top: 12px; }
-.adm .pp-msg textarea { display: block; min-height: 120px; max-height: 260px; padding: 12px 14px; border: 1.5px solid transparent; border-radius: 4px 16px 16px 16px; background: #e3f5e9; font-size: 0.9375rem; line-height: 1.5; resize: none; field-sizing: content; }
+.adm .pp-msg textarea { display: block; min-height: 120px; max-height: 260px; padding: 12px 14px; border: 1.5px solid transparent; border-radius: 4px 16px 16px 16px; background: #e3f5e9; font-size: 1rem; line-height: 1.5; resize: none; field-sizing: content; }
 .adm .pp-msg textarea:hover { border-color: rgba(11, 122, 65, 0.3); }
 .pp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .bb { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 56px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform 0.12s var(--ease), filter 0.14s; }
@@ -276,7 +276,7 @@
 .ck-keys { display: none; }
 
 @media (min-width: 1000px) {
-  .ck { display: grid; grid-template-columns: 248px minmax(340px, 1fr) minmax(440px, 520px); height: 100dvh; overflow: hidden; }
+  .ck { display: grid; grid-template-columns: 232px minmax(310px, 1fr) minmax(420px, 520px); height: 100dvh; overflow: hidden; }
   .ck-rail { display: flex; flex-direction: column; gap: 18px; padding: 18px 16px; overflow-y: auto; }
   .ck-goals { order: 3; grid-template-columns: 1fr; gap: 10px; margin: auto 0 0; padding-top: 14px; }
   .ck-tiles { grid-template-columns: 1fr; gap: 3px; }
@@ -306,10 +306,13 @@
 }
 @media (max-width: 379px) {
   .tl-l { white-space: normal; hyphens: manual; }
+  .pp-out { gap: 6px; }
+  .oc { padding-inline: 1px; font-size: 0.6875rem; letter-spacing: -0.03em; }
 }
 @media (max-width: 359px) {
   .tl { padding-inline: 8px; }
   .tl-l { font-size: 0.72rem; }
+  .oc { font-size: 0.65625rem; }
   .ring { flex-direction: column; gap: 2px; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {

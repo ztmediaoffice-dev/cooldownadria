@@ -1,49 +1,34 @@
 import "server-only";
-import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { dbConfigured, sql } from "./db";
 
+// Prijava bez lozinke (odluka korisnika, 01.12.2026.): kod na e-mail, zatim trajna prijava.
+// Pristup imaju samo aktivni redovi u prodaja.users.
 const PROD = process.env.NODE_ENV === "production";
 const SESSION = "cda_s";
-const DEVICE = "cda_d";
 const CHALLENGE = "cda_c";
-const DAY = 24 * 60 * 60;
-export const MIN_PASSWORD = 12;
+const FOREVER = 400 * 24 * 60 * 60; // najduže što preglednik prihvaća; produžuje se pri posjeti (proxy.ts)
 
 export type User = { id: string; email: string; name: string };
 
 export const sha = (v: string) => createHash("sha256").update(v).digest("hex");
-export const newToken = () => randomBytes(32).toString("base64url");
+const newToken = () => randomBytes(32).toString("base64url");
 export const newCode = () => String(randomInt(0, 1_000_000)).padStart(6, "0");
-
-const N = 2 ** 15;
-const derive = (pw: string, salt: Buffer) =>
-  new Promise<Buffer>((ok, no) =>
-    scrypt(pw.normalize("NFKC"), salt, 64, { N, r: 8, p: 1, maxmem: 128 * N * 8 * 2 }, (e, k) => (e ? no(e) : ok(k))),
-  );
-export async function hashPassword(pw: string) {
-  const salt = randomBytes(16);
-  return `scrypt$${salt.toString("base64")}$${(await derive(pw, salt)).toString("base64")}`;
-}
-/** I bez korisnika računa jednako dugo, da se po vremenu ne vidi postoji li račun. */
-export async function checkPassword(pw: string, stored: string | null | undefined) {
-  const [, s, h] = (stored ?? "").split("$");
-  const key = await derive(pw, s ? Buffer.from(s, "base64") : Buffer.alloc(16));
-  if (!h) return false;
-  const want = Buffer.from(h, "base64");
-  return want.length === key.length && timingSafeEqual(want, key);
-}
 
 /** Bilježi pokušaj i vraća true dok je unutar granice. */
 export async function allow(key: string, max: number, minutes: number) {
   const db = sql();
   const k = sha(key);
-  await db`insert into prodaja.attempts (key) values (${k})`;
+  const [{ id }] = await db`insert into prodaja.attempts (key) values (${k}) returning ctid::text as id`;
   const [r] = await db`select count(*)::int as n from prodaja.attempts
     where key = ${k} and at > now() - make_interval(mins => ${minutes}::int)`;
-  return r.n <= max;
+  if (r.n <= max) return true;
+  // Odbijeni pokušaj se ne pamti, pa blokada istječe i ako netko nastavi pokušavati.
+  await db`delete from prodaja.attempts where ctid = ${id}::tid and key = ${k}`;
+  return false;
 }
 export async function ip() {
   const h = await headers();
@@ -57,34 +42,23 @@ export async function startSession(userId: string) {
   const jar = await cookies();
   const t = newToken();
   await sql()`insert into prodaja.sessions (token_hash, user_id, expires_at)
-    values (${sha(t)}, ${userId}, now() + interval '30 days')`;
-  jar.set(SESSION, t, opts(30 * DAY));
+    values (${sha(t)}, ${userId}, now() + interval '20 years')`;
+  jar.set(SESSION, t, opts(FOREVER));
   jar.delete({ name: CHALLENGE, path: "/admin" });
 }
-export async function trustDevice(userId: string) {
-  const t = newToken();
-  await sql()`insert into prodaja.devices (token_hash, user_id, expires_at)
-    values (${sha(t)}, ${userId}, now() + interval '90 days')`;
-  (await cookies()).set(DEVICE, t, opts(90 * DAY));
-}
-export async function isTrusted(userId: string) {
-  const t = (await cookies()).get(DEVICE)?.value;
-  if (!t) return false;
-  const r = await sql()`select 1 from prodaja.devices
-    where token_hash = ${sha(t)} and user_id = ${userId} and expires_at > now()`;
-  return r.length > 0;
-}
 export async function setChallenge(id: string) {
-  (await cookies()).set(CHALLENGE, id, opts(10 * 60));
+  (await cookies()).set(CHALLENGE, id, opts(15 * 60));
 }
 export async function getChallenge() {
   const id = (await cookies()).get(CHALLENGE)?.value ?? "";
   return /^[0-9a-f-]{36}$/.test(id) ? id : null;
 }
-export async function endSession() {
+export async function endSession(everywhere = false) {
+  const u = everywhere ? await currentUser() : null;
   const jar = await cookies();
   const t = jar.get(SESSION)?.value;
-  if (t) await sql()`delete from prodaja.sessions where token_hash = ${sha(t)}`;
+  if (u) await sql()`delete from prodaja.sessions where user_id = ${u.id}`;
+  else if (t) await sql()`delete from prodaja.sessions where token_hash = ${sha(t)}`;
   jar.delete({ name: SESSION, path: "/admin" });
 }
 

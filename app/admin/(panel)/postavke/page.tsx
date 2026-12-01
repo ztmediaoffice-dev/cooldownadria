@@ -1,4 +1,4 @@
-import { logout } from "@/app/admin/auth-actions";
+import { logout, logoutAll } from "@/app/admin/auth-actions";
 import { Sub } from "@/components/admin/Sub";
 import { requireUser } from "@/lib/admin/auth";
 import { TALK } from "@/lib/admin/shared";
@@ -23,6 +23,9 @@ export default async function Page() {
         <a className="adm-btn adm-btn--line" href="/admin/izvoz?sto=upiti">Preuzmi upite za Excel</a>
         <form action={logout}>
           <button className="adm-btn adm-btn--line">Odjavi se</button>
+        </form>
+        <form action={logoutAll}>
+          <button className="adm-btn adm-btn--line">Odjavi me na svim uređajima</button>
         </form>
       </div>
       <p className="adm-muted">Prijavljen: {u.email}</p>
