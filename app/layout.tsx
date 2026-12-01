@@ -28,10 +28,11 @@ export const metadata: Metadata = {
   applicationName: "Cooldown Adria",
   openGraph: OG_BASE,
   robots: SITE.indexable ? { index: true, follow: true } : { index: false, follow: false },
-  // Potvrda domene za Meta Business i Google Search Console; prazno dok se ne upiše u Vercel.
-  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
-    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
-    : {}),
+  // Google Search Console: javna oznaka vlasništva domene. Ne uklanjati, inače potvrda prestaje vrijediti.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "6J1quMefcBSf7ISmNJa0e-GCuQdVdf1kENQsxJnPsCM",
+  },
+  // Potvrda domene za Meta Business; prazno dok se ne upiše u Vercel.
   ...(process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION
     ? { other: { "facebook-domain-verification": process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION } }
     : {}),
