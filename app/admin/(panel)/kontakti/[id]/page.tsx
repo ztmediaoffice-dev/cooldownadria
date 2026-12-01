@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deleteContact } from "@/app/admin/actions";
-import { ContactCard } from "@/components/admin/ContactCard";
+import { deleteContact, deletePhoto } from "@/app/admin/actions";
 import { ContactForm } from "@/components/admin/ContactForm";
+import { Person } from "@/components/admin/Person";
+import { Sub } from "@/components/admin/Sub";
 import { requireUser } from "@/lib/admin/auth";
 import { getContact } from "@/lib/admin/data";
 import { EVENTS, hrDate, TALK } from "@/lib/admin/shared";
@@ -13,9 +13,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!d) notFound();
   const { contact, events } = d;
   return (
-    <>
-      <Link href="/admin/kontakti" className="adm-back">‹ Kontakti</Link>
-      <ContactCard c={contact} single />
+    <Sub>
+      <Person key={`${contact.id}-${contact.stage}-${contact.message}`} c={contact} />
       <details className="adm-fold">
         <summary>Što reći</summary>
         <dl className="adm-talk">
@@ -40,9 +39,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </ul>
         </details>
       ) : null}
-      <details className="adm-fold">
+      <details className="adm-fold" open>
         <summary>Podaci i bilješka</summary>
         <ContactForm c={contact} />
+        {contact.photo_v ? (
+          <form action={deletePhoto} className="adm-stack">
+            <input type="hidden" name="id" value={contact.id} />
+            <button className="adm-btn adm-btn--line">Ukloni sliku</button>
+          </form>
+        ) : null}
         <details className="adm-del">
           <summary>Obriši kontakt</summary>
           <form action={deleteContact}>
@@ -52,6 +57,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </form>
         </details>
       </details>
-    </>
+    </Sub>
   );
 }

@@ -1,6 +1,6 @@
 // Popisi i tekstovi panela, bez tajni: koriste ih i server i preglednik.
 
-export const CHANNELS = ["Fizioterapija", "Sport", "Liječnici", "Ljekarne", "Distribucija", "Novi kanali", "Za razjasniti"];
+export const CHANNELS = ["Fizioterapija", "Poliklinike", "Nogomet", "Sport", "Liječnici", "Ljekarne", "Distribucija", "Novi kanali", "Za razjasniti"];
 export const ROLES = ["Otvara vrata", "Odlučuje", "Koristi", "Preprodaje"];
 export const ROUNDS: Record<number, string> = {
   1: "1. Fizioterapeuti",
@@ -23,6 +23,38 @@ export const STAGES: Record<string, string> = {
   ponovljena: "Ponovljena narudžba",
   odbio: "Ne zanima",
 };
+/** Koliko je odnos napredovao, od 0 do 6 (prsten oko slike). */
+export const STEPS: Record<string, number> = {
+  novo: 0, odbio: 0, poruka: 1, kontaktiran: 2, prikaz: 3, uzorak: 3, prikaz_odrzan: 4, ponuda: 4, rezervacija: 5, narudzba: 6, ponovljena: 6,
+};
+
+export const GROUPS = [
+  { id: "danas", label: "Danas" },
+  { id: "fizio", label: "Fizioterapeuti" },
+  { id: "poliklinike", label: "Poliklinike" },
+  { id: "nogomet", label: "Nogomet" },
+  { id: "sport", label: "Drugi sportovi" },
+  { id: "lijecnici", label: "Liječnici" },
+  { id: "ljekarne", label: "Ljekarne" },
+  { id: "distribucija", label: "Distributeri" },
+  { id: "ostalo", label: "Ostali" },
+  { id: "ceka", label: "Na čekanju" },
+];
+export function groupOf(c: Pick<Contact, "round" | "channel" | "area">) {
+  if (c.round === 0) return "ceka";
+  if (c.channel === "Poliklinike" || /poliklinik/i.test(c.area)) return "poliklinike";
+  if (c.channel === "Nogomet" || (c.channel === "Sport" && /nogomet|futsal/i.test(c.area))) return "nogomet";
+  const m: Record<string, string> = {
+    Fizioterapija: "fizio", Sport: "sport", "Liječnici": "lijecnici", Ljekarne: "ljekarne", Distribucija: "distribucija",
+  };
+  return m[c.channel] ?? "ostalo";
+}
+export function addDays(iso: string, n: number) {
+  const d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
 export const DEALS: { id: string; label: string; step: string }[] = [
   { id: "prikaz", label: "Prikaz proizvoda", step: "Pokazati proizvod" },
   { id: "uzorak", label: "Uzorak", step: "Pitati kako je prošao uzorak" },
@@ -66,6 +98,9 @@ export type Contact = {
   note: string;
   message: string;
   greet: string;
+  sort: number;
+  photo_v: number;
+  photo_credit: string;
 };
 export type Inquiry = {
   id: string;

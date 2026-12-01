@@ -20,7 +20,7 @@ const sql = postgres(url, { prepare: false, max: 1, ssl: local ? false : "requir
 const [cmd, a, b] = process.argv.slice(2);
 try {
   if (cmd === "baza") {
-    for (const f of ["001-prodaja.sql", "002-poruke.sql"])
+    for (const f of ["001-prodaja.sql", "002-poruke.sql", "003-slike.sql"])
       await sql.unsafe(readFileSync(new URL(`../db/${f}`, import.meta.url), "utf8")).simple();
     console.log("Tablice su spremne.");
   } else if (cmd === "uvoz") {
@@ -44,6 +44,12 @@ try {
       }
     });
     console.log(`Upisano poruka: ${n}`, missing.length ? `preskočeno: ${missing.join(", ")}` : "");
+  } else if (cmd === "slika") {
+    const buf = readFileSync(b);
+    if (buf[0] !== 0xff || buf.length > 100_000) throw new Error("Treba JPEG do 100 KB.");
+    const r = await sql`update prodaja.contacts set photo = ${buf}, photo_v = photo_v + 1, photo_credit = ${process.argv[5] ?? ""}
+      where name = ${a} and photo is null returning id`;
+    console.log(`Slika: ${a}`, r.length ? "upisana" : "preskočena");
   } else if (cmd === "korisnik" && a?.includes("@")) {
     const email = a.trim().toLowerCase();
     const [u] = await sql`insert into prodaja.users (email, name) values (${email}, ${b ?? ""})

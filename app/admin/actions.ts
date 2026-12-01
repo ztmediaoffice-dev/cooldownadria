@@ -90,6 +90,33 @@ export async function savePhone(id: string, phone: string, quiet = false): Promi
   return { ok: true };
 }
 
+export async function saveMessage(id: string, text: string): Promise<Result> {
+  await requireUser();
+  const t = String(text).trim().slice(0, 1500);
+  if (!isId(id) || !t) return BAD;
+  await sql()`update prodaja.contacts set message = ${t}, updated_at = now() where id = ${id}`;
+  refresh();
+  return { ok: true };
+}
+
+/** Slika stiže već smanjena na 256 × 256; prihvaća se samo mali JPEG. */
+export async function savePhoto(id: string, dataUrl: string): Promise<Result> {
+  await requireUser();
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl).slice(0, 140_000));
+  const buf = m ? Buffer.from(m[1], "base64") : null;
+  if (!isId(id) || !buf || buf.length > 100_000 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff)
+    return { ok: false, error: "Slika nije spremljena. Pokušaj s drugom." };
+  await sql()`update prodaja.contacts set photo = ${buf}, photo_v = photo_v + 1, photo_credit = '', updated_at = now() where id = ${id}`;
+  refresh();
+  return { ok: true };
+}
+export async function deletePhoto(f: FormData) {
+  await requireUser();
+  const id = String(f.get("id") ?? "");
+  if (isId(id)) await sql()`update prodaja.contacts set photo = null, photo_v = 0, photo_credit = '' where id = ${id}`;
+  refresh();
+}
+
 const pick = (v: string, list: string[], or: string) => (list.includes(v) ? v : or);
 
 export async function saveContact(_: { error?: string; saved?: boolean }, f: FormData) {
@@ -131,7 +158,7 @@ export async function deleteContact(f: FormData) {
   const id = String(f.get("id") ?? "");
   if (isId(id)) await sql()`delete from prodaja.contacts where id = ${id}`;
   refresh();
-  redirect("/admin/kontakti");
+  redirect("/admin");
 }
 
 export async function setInquiryDone(id: string, done: boolean): Promise<Result> {

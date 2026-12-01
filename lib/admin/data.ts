@@ -9,21 +9,12 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
 const cols = () => sql()`id, name, phone, email, org, city, channel, area, about, via, role, tone, round, stage,
-  next_step, due::text as due, reason, note, message, greet`;
+  next_step, due::text as due, reason, note, message, greet, sort, photo_v, photo_credit`;
 export const today = () => sql()`(now() at time zone 'Europe/Zagreb')::date`;
 
-/** Danas: prvo dogovoreno za danas i zakašnjelo, zatim novi po krugovima. Najviše `limit`. */
-export async function todayList(limit = 3) {
-  const db = sql();
-  const rows = await db<(Contact & { overdue: boolean })[]>`
-    select ${cols()}, (due is not null) as overdue from prodaja.contacts
-    where (due <= ${today()} and stage <> 'odbio') or (due is null and stage = 'novo' and round > 0)
-    order by (due is null), due, (phone = ''), round, sort, name limit ${limit}`;
-  const [n] = await db`select count(*)::int as n from prodaja.contacts where due <= ${today()} and stage <> 'odbio'`;
-  const next = await db<{ id: string; name: string; due: string; next_step: string }[]>`
-    select id, name, due::text as due, next_step from prodaja.contacts
-    where due > ${today()} and due <= ${today()} + 7 and stage <> 'odbio' order by due, name limit 20`;
-  return { rows: [...rows], dueCount: n.n as number, next: [...next] };
+export async function todayIso() {
+  const [r] = await sql()`select ${today()}::text as d`;
+  return r.d as string;
 }
 
 export async function goals(): Promise<Goals> {

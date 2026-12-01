@@ -1,4 +1,5 @@
 import { InquiryItem } from "@/components/admin/InquiryItem";
+import { Sub } from "@/components/admin/Sub";
 import { requireUser } from "@/lib/admin/auth";
 import { inquiries } from "@/lib/admin/data";
 
@@ -8,8 +9,7 @@ export default async function Page() {
   const open = all.filter((q) => !q.done);
   const done = all.filter((q) => q.done);
   return (
-    <>
-      <h1 className="adm-h1">Upiti s weba</h1>
+    <Sub title="Upiti s weba">
       {open.length === 0 ? <p className="adm-empty">Nema novih upita.</p> : null}
       <div className="adm-cards">
         {open.map((q) => (
@@ -26,6 +26,6 @@ export default async function Page() {
           </div>
         </details>
       ) : null}
-    </>
+    </Sub>
   );
 }

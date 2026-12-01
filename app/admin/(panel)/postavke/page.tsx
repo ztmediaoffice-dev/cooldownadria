@@ -1,12 +1,12 @@
 import { logout } from "@/app/admin/auth-actions";
+import { Sub } from "@/components/admin/Sub";
 import { requireUser } from "@/lib/admin/auth";
 import { TALK } from "@/lib/admin/shared";
 
 export default async function Page() {
   const u = await requireUser();
   return (
-    <>
-      <h1 className="adm-h1">Više</h1>
+    <Sub title="Više">
       <details className="adm-fold">
         <summary>Što reći</summary>
         <dl className="adm-talk">
@@ -26,6 +26,6 @@ export default async function Page() {
         </form>
       </div>
       <p className="adm-muted">Prijavljen: {u.email}</p>
-    </>
+    </Sub>
   );
 }

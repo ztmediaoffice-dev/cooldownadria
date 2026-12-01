@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   await db`delete from prodaja.tokens where expires_at < now() - interval '7 days'`;
   await db`insert into prodaja.snapshots (data)
     select jsonb_build_object(
-      'contacts', (select coalesce(jsonb_agg(c), '[]') from prodaja.contacts c),
+      'contacts', (select coalesce(jsonb_agg(to_jsonb(c) - 'photo'), '[]') from prodaja.contacts c),
       'events', (select coalesce(jsonb_agg(e), '[]') from prodaja.events e),
       'inquiries', (select coalesce(jsonb_agg(i), '[]') from prodaja.inquiries i))
     where not exists (select 1 from prodaja.snapshots where at > now() - interval '6 days 12 hours')`;
