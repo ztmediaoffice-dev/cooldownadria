@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/admin/auth";
 import { sql } from "@/lib/admin/db";
 import { isId, today } from "@/lib/admin/data";
-import { CHANNELS, DEALS, REASONS, ROLES } from "@/lib/admin/shared";
+import { CHANNELS, DEALS, REASONS, ROLES, waNumber } from "@/lib/admin/shared";
 
 export type Result = { ok: boolean; eventId?: string; error?: string };
 const BAD: Result = { ok: false, error: "Nije spremljeno. Pokušaj ponovno." };
@@ -14,6 +14,7 @@ const isDate = (v: unknown): v is string =>
 const refresh = () => revalidatePath("/admin", "layout");
 
 type Change = { type: string; stage: string; due: string | null; plus?: number; step: string; reason?: string };
+const fresh = (stage: string) => stage === "novo" || stage === "poruka";
 
 /** Ishod razgovora. Prethodno stanje se sprema, pa se zadnji korak može poništiti. */
 export async function report(input: { id: string; kind: string; deal?: string; date?: string; reason?: string }): Promise<Result> {
@@ -25,9 +26,18 @@ export async function report(input: { id: string; kind: string; deal?: string; d
       where id = ${input.id} for update`;
     if (!c) return BAD;
     let ch: Change | null = null;
+    if (input.kind === "poruka") {
+      // Dvostruki klik ne stvara drugi zapis.
+      const [last] = await tx`select id::text, type, at > now() - interval '10 minutes' as recent from prodaja.events
+        where contact_id = ${input.id} order by prodaja.events.id desc limit 1`;
+      if (last?.type === "poruka" && last.recent) return { ok: true, eventId: last.id };
+      if (fresh(c.stage)) ch = { type: "poruka", stage: "poruka", due: null, plus: 3, step: "Čekaš odgovor na poruku" };
+      else if (c.stage === "odbio" || c.stage === "prikaz") ch = { type: "poruka", stage: c.stage, due: c.due, step: c.next_step, reason: c.reason };
+      else ch = { type: "poruka", stage: c.stage, due: null, plus: 3, step: c.next_step };
+    }
     if (input.kind === "pokusaj") ch = { type: "pokusaj", stage: c.stage, due: null, plus: 2, step: c.next_step };
     if (input.kind === "kasnije" && date)
-      ch = { type: "kasnije", stage: c.stage === "novo" ? "kontaktiran" : c.stage, due: date, step: "Javiti se ponovno" };
+      ch = { type: "kasnije", stage: fresh(c.stage) ? "kontaktiran" : c.stage, due: date, step: "Javiti se ponovno" };
     if (input.kind === "prikaz_odrzan")
       ch = { type: "prikaz_odrzan", stage: "prikaz_odrzan", due: null, plus: 3, step: "Pitati što misli nakon prikaza" };
     if (input.kind === "odbio" && REASONS.includes(input.reason ?? ""))
@@ -70,12 +80,13 @@ export async function undo(eventId: string): Promise<Result> {
   return { ok: true };
 }
 
-export async function savePhone(id: string, phone: string): Promise<Result> {
+export async function savePhone(id: string, phone: string, quiet = false): Promise<Result> {
   await requireUser();
   const p = String(phone).trim().slice(0, 40);
-  if (!isId(id) || p.replace(/\D/g, "").length < 6) return { ok: false, error: "Broj nije ispravan." };
+  if (!isId(id) || !waNumber(p)) return { ok: false, error: "Broj nije ispravan." };
   await sql()`update prodaja.contacts set phone = ${p}, updated_at = now() where id = ${id}`;
-  refresh();
+  // Na listi za unos brojeva osvježavanje bi prekidalo tipkanje.
+  if (!quiet) refresh();
   return { ok: true };
 }
 
@@ -101,6 +112,7 @@ export async function saveContact(_: { error?: string; saved?: boolean }, f: For
     tone: s("tone") === "vi" ? "vi" : "ti",
     round: Number.isInteger(round) && round >= 0 && round <= 5 ? round : 3,
     note: s("note", 2000),
+    message: s("message", 1500),
   };
   const db = sql();
   if (id) {

@@ -161,3 +161,14 @@
 .adm-toast-wrap { position: fixed; inset: auto 12px calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: 596px; margin: 0 auto; }
 .adm-toast { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 600; overflow-wrap: anywhere; }
 .adm-toast button { min-height: 44px; padding: 0 14px; border: 1.5px solid #fff; border-radius: 6px; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+.adm-alert--top { margin: 14px 0 0; }
+.adm-nums { list-style: none; padding: 0; display: grid; gap: 8px; }
+.adm-num { padding: 12px 14px; background: #fff; border: 1px solid var(--rule); border-radius: 10px; }
+.adm-num b { font-weight: 700; font-size: 1rem; }
+.adm-num small { color: var(--steel); font-size: 0.8125rem; }
+.adm-num input[aria-invalid="true"] { border-color: #a61b1b !important; }
+.adm-num p:empty { display: none; }
+.adm-num p { margin-top: 6px; font-size: var(--t-s); font-weight: 600; }
+.adm-num-ok { color: #0b6b3a; }
+.adm-num-err { color: #a61b1b; }

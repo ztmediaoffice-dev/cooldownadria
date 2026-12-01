@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { report, savePhone } from "@/app/admin/actions";
-import { DEALS, firstMessage, hrDate, REASONS, STAGES, waNumber, type Contact } from "@/lib/admin/shared";
+import { DEALS, hrDate, messageFor, REASONS, STAGES, waNumber, type Contact } from "@/lib/admin/shared";
 
 const iso = (days: number) => {
   const d = new Date();
@@ -12,14 +12,35 @@ const iso = (days: number) => {
 };
 const LATER: [string, number][] = [["Sutra", 1], ["Za 3 dana", 3], ["Za tjedan", 7], ["Za mjesec", 30]];
 
-type Panel = "" | "poruka" | "dogovoreno" | "kasnije" | "ne";
+type Panel = "" | "dogovoreno" | "kasnije" | "ne";
+
+/** Jedan klik: na mobitelu otvara aplikaciju, na računalu WhatsApp Web, s gotovom porukom. */
+export function WhatsApp({ number, text, onSend }: { number: string; text: string; onSend?: () => void }) {
+  const t = encodeURIComponent(text);
+  return (
+    <a
+      className="adm-btn adm-btn--wa"
+      href={`https://wa.me/${number}?text=${t}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(e) => {
+        if (!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) && navigator.maxTouchPoints < 2) {
+          e.preventDefault();
+          window.open(`https://web.whatsapp.com/send?phone=${number}&text=${t}`, "_blank", "noopener,noreferrer");
+        }
+        onSend?.();
+      }}
+    >
+      WhatsApp
+    </a>
+  );
+}
 
 export function ContactCard({ c, single }: { c: Contact; single?: boolean }) {
   const [panel, setPanel] = useState<Panel>("");
   const [result, setResult] = useState(false);
   const [deal, setDeal] = useState("");
   const [date, setDate] = useState("");
-  const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, start] = useTransition();
 
@@ -30,7 +51,6 @@ export function ContactCard({ c, single }: { c: Contact; single?: boolean }) {
     setErr("");
     setDeal("");
     setDate("");
-    if (p === "poruka") setMsg(firstMessage(c));
   };
   const send = (input: Omit<Parameters<typeof report>[0], "id">) =>
     start(async () => {
@@ -65,10 +85,10 @@ export function ContactCard({ c, single }: { c: Contact; single?: boolean }) {
 
       {err ? <p className="adm-err" role="alert">{err}</p> : null}
 
-      {tel ? (
+      {c.round === 0 ? null : tel ? (
         <div className="adm-two">
+          {wa ? <WhatsApp number={wa} text={messageFor(c)} onSend={() => send({ kind: "poruka" })} /> : null}
           <a className="adm-btn" href={`tel:${tel}`}>Nazovi</a>
-          <button type="button" className="adm-btn adm-btn--wa" onClick={() => open("poruka")} aria-expanded={panel === "poruka"}>WhatsApp</button>
         </div>
       ) : (
         <form
@@ -83,27 +103,13 @@ export function ContactCard({ c, single }: { c: Contact; single?: boolean }) {
         </form>
       )}
 
-      {panel === "poruka" ? (
-        <div className="adm-panel">
-          <label>
-            Poruka
-            <textarea rows={7} value={msg} onChange={(e) => setMsg(e.target.value)} />
-          </label>
-          {wa ? (
-            <a className="adm-btn adm-btn--wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
-              Otvori WhatsApp
-            </a>
-          ) : <p className="adm-err">Broj nije ispravan za WhatsApp.</p>}
-        </div>
-      ) : null}
-
       <button
         type="button"
         className="adm-chip adm-result"
         aria-expanded={result}
         onClick={() => {
           setResult(!result);
-          if (panel !== "poruka") setPanel("");
+          setPanel("");
         }}
       >
         Kako je prošlo?

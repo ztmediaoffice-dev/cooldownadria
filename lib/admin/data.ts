@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
 const cols = () => sql()`id, name, phone, email, org, city, channel, area, about, via, role, tone, round, stage,
-  next_step, due::text as due, reason, note`;
+  next_step, due::text as due, reason, note, message, greet`;
 export const today = () => sql()`(now() at time zone 'Europe/Zagreb')::date`;
 
 /** Danas: prvo dogovoreno za danas i zakašnjelo, zatim novi po krugovima. Najviše `limit`. */
@@ -18,7 +18,7 @@ export async function todayList(limit = 3) {
   const rows = await db<(Contact & { overdue: boolean })[]>`
     select ${cols()}, (due is not null) as overdue from prodaja.contacts
     where (due <= ${today()} and stage <> 'odbio') or (due is null and stage = 'novo' and round > 0)
-    order by (due is null), due, round, sort, name limit ${limit}`;
+    order by (due is null), due, (phone = ''), round, sort, name limit ${limit}`;
   const [n] = await db`select count(*)::int as n from prodaja.contacts where due <= ${today()} and stage <> 'odbio'`;
   const next = await db<{ id: string; name: string; due: string; next_step: string }[]>`
     select id, name, due::text as due, next_step from prodaja.contacts
@@ -28,7 +28,7 @@ export async function todayList(limit = 3) {
 
 export async function goals(): Promise<Goals> {
   const [r] = await sql()`select
-    count(distinct contact_id) filter (where type <> 'pokusaj')::int as kontakti,
+    count(distinct contact_id) filter (where type not in ('pokusaj', 'poruka'))::int as kontakti,
     count(distinct contact_id) filter (where type = 'prikaz_odrzan')::int as prikazi,
     count(distinct contact_id) filter (where type = 'narudzba')::int as narudzbe
     from prodaja.events`;

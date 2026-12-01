@@ -50,6 +50,7 @@ export function ContactForm({ c }: { c?: Contact }) {
           <option value="vi">Vi</option>
         </select>
       </label>
+      <label>WhatsApp poruka (prva)<textarea name="message" rows={7} defaultValue={c?.message} maxLength={1500} placeholder="Prazno: složit će se sama" /></label>
       <label>Bilješka<textarea name="note" rows={4} defaultValue={c?.note} maxLength={2000} /></label>
       {s.error ? <p className="adm-err" role="alert">{s.error}</p> : null}
       {s.saved && !pending ? <p className="adm-ok" role="status">Spremljeno.</p> : null}

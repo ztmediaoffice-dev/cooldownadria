@@ -11,7 +11,8 @@ export const ROUNDS: Record<number, string> = {
   0: "Čeka potvrdu proizvođača",
 };
 export const STAGES: Record<string, string> = {
-  novo: "Za nazvati",
+  novo: "Za kontaktirati",
+  poruka: "Poruka poslana",
   kontaktiran: "Razgovarali ste",
   prikaz: "Dogovoren prikaz",
   prikaz_odrzan: "Proizvod pokazan",
@@ -31,6 +32,7 @@ export const DEALS: { id: string; label: string; step: string }[] = [
 ];
 export const REASONS = ["Cijena", "Koristi led", "Nema potrebu", "Traži dokumente", "Čeka isporuku", "Ima dobavljača", "Drugo"];
 export const EVENTS: Record<string, string> = {
+  poruka: "WhatsApp poruka",
   pokusaj: "Bez odgovora",
   kasnije: "Razgovor, javiti se kasnije",
   prikaz: "Dogovoren prikaz proizvoda",
@@ -62,6 +64,8 @@ export type Contact = {
   due: string | null;
   reason: string;
   note: string;
+  message: string;
+  greet: string;
 };
 export type Inquiry = {
   id: string;
@@ -89,14 +93,9 @@ export function hrDate(iso: string | null) {
 }
 
 /** Prijedlog poruke; prije slanja se može promijeniti. Tvrdnje su iz registra. */
-export function firstMessage(c: Pick<Contact, "name" | "tone" | "role" | "via" | "channel" | "stage">) {
+function defaultMessage(c: Pick<Contact, "name" | "tone" | "role" | "via" | "channel">) {
   const first = c.name.replace(/^dr\.\s*/i, "").split(/[\s(]/)[0];
   const ti = c.tone === "ti";
-  if (c.stage !== "novo") {
-    return ti
-      ? `Bok ${first}, javljam se kao što smo dogovorili. Kada ti odgovara da se čujemo?`
-      : "Poštovani, javljam se kao što smo dogovorili. Kada vam odgovara da se čujemo?";
-  }
   if (c.role === "Otvara vrata") {
     return ti
       ? `Bok ${first}, trebam malu uslugu. Zastupam švicarski Cool Down, hlađenje bez leda, i tražim nekoga u struci komu bih ga mogao pokazati. Najlakše mi je da ga prvo ti pitaš smijem li nazvati. Ako pristane, pošalji mi broj.`
@@ -106,8 +105,46 @@ export function firstMessage(c: Pick<Contact, "name" | "tone" | "role" | "via" |
     const where = c.channel === "Fizioterapija" ? " u ordinaciji" : "";
     return `Bok ${first}, zastupam švicarski Cool Down za Hrvatsku i Sloveniju i mislim da bi ti mogao koristiti${where}. To je hladni oblog bez leda i zamrzivača: pamučni zavoj natopljen ICE FLUID-om, hladi 2 do 3 sata i ne ograničava pokrete. Volio bih ti ga pokazati uživo, treba mi 5 minuta. Kada ti odgovara?`;
   }
-  const via = c.via ? ` Javljam se na preporuku: ${c.via}.` : "";
-  return `Poštovani, ja sam Milan iz Cooldown Adrije, generalnog distributera švicarskog proizvođača Cool Down AG za Hrvatsku i Sloveniju.${via} Cool Down je hladni oblog koji ne treba led ni zamrzivač i hladi 2 do 3 sata. Rado bih vam ga pokazao uživo, traje oko 5 minuta. Kada vam odgovara?`;
+  return `Poštovani, ja sam Milan iz Cooldown Adrije, generalnog distributera švicarskog proizvođača Cool Down AG za Hrvatsku i Sloveniju. Cool Down je hladni oblog koji ne treba led ni zamrzivač i hladi 2 do 3 sata. Rado bih vam ga pokazao uživo, traje oko 5 minuta. Kada vam odgovara?`;
+}
+
+const FOLLOW: Record<string, [ti: string, vi: string]> = {
+  poruka: [
+    "samo kratko, da se poruka o Cool Downu ne izgubi. Ako ti odgovara, pokažem ti ga uživo, treba mi 5 minuta.",
+    "samo kratko, da se poruka o Cool Downu ne izgubi. Ako vam odgovara, rado ću vam ga pokazati, traje oko 5 minuta.",
+  ],
+  kontaktiran: [
+    "javljam se kao što smo dogovorili. Kada ti odgovara da se čujemo?",
+    "javljam se kao što smo dogovorili. Kada vam odgovara da se čujemo?",
+  ],
+  prikaz: [
+    "javljam se zbog Cool Downa. Vrijedi li i dalje naš termin?",
+    "javljam se zbog Cool Downa. Vrijedi li i dalje naš termin?",
+  ],
+  prikaz_odrzan: [
+    "kako ti se čini Cool Down? Ako imaš pitanje, tu sam.",
+    "kako vam se čini Cool Down? Ako imate pitanje, slobodno mi pišite.",
+  ],
+  uzorak: ["kako je prošao uzorak Cool Downa?", "kako je prošao uzorak Cool Downa?"],
+  ponuda: [
+    "javljam se zbog ponude za Cool Down. Imaš li pitanje?",
+    "javljam se zbog ponude za Cool Down. Imate li pitanje?",
+  ],
+  rezervacija: [
+    "javljam se zbog rezervacije Cool Downa. Isporuke kreću početkom 2027. Imaš li pitanje?",
+    "javljam se zbog rezervacije Cool Downa. Isporuke kreću početkom 2027. Imate li pitanje?",
+  ],
+  narudzba: ["treba li ti još Cool Downa ili zavoja?", "trebate li još Cool Downa ili zavoja?"],
+};
+
+/** Poruka za jedan klik: prvi put pripremljena za tu osobu, kasnije prema tome dokle su stigli. */
+export function messageFor(c: Contact) {
+  if (c.stage === "novo") return c.message || defaultMessage(c);
+  const ti = c.tone === "ti";
+  const first = c.name.replace(/^dr\.\s*/i, "").split(/[\s(]/)[0];
+  const greet = c.greet || (ti ? `Bok ${first}` : "Poštovani");
+  const f = FOLLOW[c.stage === "ponovljena" ? "narudzba" : c.stage] ?? FOLLOW.kontaktiran;
+  return `${greet}, ${f[ti ? 0 : 1]}`;
 }
 
 export const TALK: [string, string][] = [

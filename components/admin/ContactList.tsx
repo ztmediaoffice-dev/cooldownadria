@@ -12,6 +12,7 @@ const ORDER = [1, 2, 3, 4, 5, 0];
 
 export function ContactList({ items }: { items: Item[] }) {
   const [q, setQ] = useState("");
+  const missing = items.filter((i) => !i.phone && i.round > 0).length;
   const words = norm(q).split(/\s+/).filter(Boolean);
   const hit = items.filter((i) => {
     const t = norm(`${i.name} ${i.org} ${i.city} ${i.channel} ${i.about}`);
@@ -31,6 +32,11 @@ export function ContactList({ items }: { items: Item[] }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
+      {missing > 0 && !q ? (
+        <Link href="/admin/brojevi" className="adm-alert adm-alert--top">
+          Upiši brojeve ({missing})<span aria-hidden="true">›</span>
+        </Link>
+      ) : null}
       {hit.length === 0 ? <p className="adm-empty">Nema kontakata.</p> : null}
       {ORDER.map((r) => {
         const g = hit.filter((i) => i.round === r);
