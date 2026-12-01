@@ -42,8 +42,9 @@ export default function Page() {
             </p>
             <h2>Tko ih još vidi</h2>
             <p>
-              Upit se dostavlja e-poštom preko pružatelja usluge slanja e-pošte. Podatke ne prodajemo i ne dajemo
-              trećima za njihov marketing.
+              Upit se dostavlja e-poštom i sprema u našu internu evidenciju, kojoj pristupaju samo ovlaštene osobe. Za
+              to koristimo pružatelje usluga slanja e-pošte, smještaja stranice i baze podataka. Podatke ne prodajemo i
+              ne dajemo trećima za njihov marketing.
             </p>
             {trackingEnabled ? (
               <>

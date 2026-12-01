@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isMode, linesText, toLines, validateInquiry } from "@/lib/inquiry";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
+import { saveInquiry } from "@/lib/admin/data";
 
 // Prima narudžbe, zahtjeve partnera i poruke.
 // Slanje e-maila ide preko Resend API-ja kad su postavljeni RESEND_API_KEY i UPIT_EMAIL.
@@ -109,6 +110,9 @@ export async function POST(req: Request) {
     .map(([k, v]) => (v.includes("\n") ? `${LABELS[k]}:\n${v}` : `${LABELS[k]}: ${v}`))
     .join("\n");
 
+  // Upit ide i u panel (/admin/upiti). Bez baze ili uz grešku e-mail ide kao i prije.
+  const saved = await saveInquiry(mode, data);
+
   const key = process.env.RESEND_API_KEY;
   const to = process.env.UPIT_EMAIL;
   const from = process.env.UPIT_FROM ?? "Cooldown Adria <web@cooldownadria.com>";
@@ -116,7 +120,7 @@ export async function POST(req: Request) {
   if (!key || !to) {
     if (process.env.NODE_ENV === "production") {
       console.error("[upit] RESEND_API_KEY ili UPIT_EMAIL nisu postavljeni");
-      return NextResponse.json({ ok: false }, { status: 500 });
+      return saved ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false }, { status: 500 });
     }
     console.log(`[upit] ${subject}\n${text}`);
     return NextResponse.json({ ok: true, dev: true });
@@ -137,7 +141,8 @@ export async function POST(req: Request) {
 
   if (!res.ok) {
     console.error("[upit] Resend greška", res.status, await res.text());
-    return NextResponse.json({ ok: false }, { status: 502 });
+    // Spremljen upit nije izgubljen, pa kupac ne dobiva grešku i ne šalje ga dvaput.
+    return saved ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
 }

@@ -3,6 +3,7 @@ import { Montserrat } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileBar } from "@/components/MobileBar";
+import { PublicOnly } from "@/components/PublicOnly";
 import { SourceTracker } from "@/components/SourceTracker";
 import { Tracking } from "@/components/Tracking";
 import { trackingEnabled } from "@/lib/track";
@@ -61,12 +62,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#sadrzaj" className="skip">
           Preskoči na sadržaj
         </a>
-        <Header />
+        <PublicOnly>
+          <Header />
+        </PublicOnly>
         <main id="sadrzaj">{children}</main>
-        <Footer />
-        <MobileBar />
-        <SourceTracker />
-        {trackingEnabled ? <Tracking /> : null}
+        <PublicOnly>
+          <Footer />
+          <MobileBar />
+          <SourceTracker />
+          {trackingEnabled ? <Tracking /> : null}
+        </PublicOnly>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </body>
     </html>
